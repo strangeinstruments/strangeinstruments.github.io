@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Strange Instruments — Public Exhibition</title>
+<style>
+  :root {
+    --bg: #f3efe6; --surface: #eae4d6; --ink: #1e1d1a; --muted: #6c685f;
+    --hairline: rgba(30, 29, 26, 0.14); --accent: #c4452b; --teal: #2e6b62;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 15px/1.65 "Inter", "Helvetica Neue", system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 48px 24px 80px; }
+  header {
+    display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
+    gap: 16px; padding-bottom: 28px; border-bottom: 1px solid var(--hairline);
+  }
+  .brand { font-size: 14px; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase; }
+  .tagline { color: var(--muted); font-size: 14px; margin: 6px 0 0; }
+  nav { display: flex; gap: 18px; font: 12px/1 ui-monospace, SFMono-Regular, Menlo, monospace; }
+  nav a { color: var(--ink); text-decoration: none; border-bottom: 1px solid transparent; padding-bottom: 2px; }
+  nav a:hover { border-color: var(--accent); color: var(--accent); }
+  nav a.support { color: var(--accent); font-weight: 600; }
+
+  .section-label {
+    margin: 44px 0 18px;
+    font: 11px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+    letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted);
+  }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; }
+  .card {
+    background: var(--surface); border: 1px solid var(--hairline); border-radius: 4px;
+    padding: 20px 22px; display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
+  }
+  .card-num {
+    font: 10.5px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+    color: var(--muted); letter-spacing: 0.1em;
+  }
+  .card h2 { margin: 6px 0 6px; font-size: 19px; font-weight: 600; letter-spacing: -0.01em; }
+  .card p { margin: 0; color: var(--muted); font-size: 13.5px; line-height: 1.55; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+  .btn {
+    display: inline-block; padding: 6px 12px; border-radius: 3px;
+    font: 11.5px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace;
+    text-decoration: none; border: 1px solid var(--hairline); color: var(--ink);
+  }
+  .btn:hover { border-color: var(--ink); }
+  .btn.play { background: var(--accent); border-color: var(--accent); color: #faf7f0; font-weight: 600; }
+  .btn.play:hover { filter: brightness(1.06); }
+
+  .receipt-preview {
+    margin-top: 10px; border-radius: 6px; overflow: hidden; border: 1px solid var(--hairline);
+  }
+  .receipt-preview img { display: block; width: 100%; height: auto; }
+
+  .catalogue {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px;
+  }
+  .item {
+    padding: 14px 16px; border: 1px solid var(--hairline); border-radius: 4px;
+    text-decoration: none; color: inherit; display: block;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .item:hover { border-color: var(--ink); background: var(--surface); }
+  .item strong { display: block; font-size: 14px; margin-bottom: 3px; }
+  .item span { color: var(--muted); font-size: 12.5px; }
+
+  footer {
+    margin-top: 56px; padding-top: 22px; border-top: 1px solid var(--hairline);
+    display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px;
+    font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--muted);
+  }
+  footer a { color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--hairline); }
+  footer a:hover { color: var(--accent); border-color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="brand">Strange Instruments</div>
+      <p class="tagline">An independent laboratory for experimental software, acoustic apparatus, and computational curiosities.</p>
+    </div>
+    <nav>
+      <a href="https://github.com/strangeinstruments">GitHub</a>
+      <a href="https://night-packet.jetisle32.chatgpt.site/station.html">The Night Packet</a>
+      <a class="support" href="https://ko-fi.com/brack6">Support on Ko-fi</a>
+    </nav>
+  </header>
+
+  <div class="section-label">01 · Playable Now in Browser (Zero Install, 100% Offline-Capable)</div>
+  <div class="grid">
+    <article class="card">
+      <div>
+        <div class="card-num">SI-04 · KINETIC &amp; ACOUSTIC INSTRUMENT</div>
+        <h2>Pendula</h2>
+        <p>Twelve pendulums on a shared Huygens suspension beam. Watch and hear travelling waves, phase locking, and anti-phase counterpoint across Just Intonation, Pythagorean, Surakarta Pélog, Bohlen–Pierce (3:1), and the Harmonic Series.</p>
+      </div>
+      <div class="actions">
+        <a class="btn play" href="pendula/">Open Pendula →</a>
+        <a class="btn" href="https://github.com/strangeinstruments/pendula">Source (MIT)</a>
+      </div>
+    </article>
+
+    <article class="card">
+      <div>
+        <div class="card-num">SI-03 · GEOLOGICAL &amp; ACOUSTIC GIT STRATIGRAPHY</div>
+        <h2>Stratum</h2>
+        <p>Turns any Git repository into a mineral sedimentary cross-section, tectonic fault-line map, temporal coupling radar, and playable Web Audio seismograph—plus a &lt;100 ms CLI for coding agents.</p>
+      </div>
+      <div class="actions">
+        <a class="btn play" href="stratum/flask-stratum.html">Play Flask Demo →</a>
+        <a class="btn" href="stratum/ripgrep-stratum.html">Play ripgrep Demo</a>
+        <a class="btn" href="https://github.com/strangeinstruments/stratum">Source (MIT)</a>
+      </div>
+    </article>
+  </div>
+
+  <div class="section-label">02 · Command-Line &amp; System Instruments</div>
+  <div class="grid">
+    <article class="card">
+      <div>
+        <div class="card-num">SI-02 · COMMAND EFFECT RECEIPTS</div>
+        <h2>Afterimage</h2>
+        <p>What did that command just do to your machine? Zero-dependency Python CLI wrapping installers, package managers, and coding agents with crisp terminal, JSON, and SVG receipts—redacting credentials automatically.</p>
+        <div class="receipt-preview">
+          <img src="afterimage/sample-receipt.svg" alt="Afterimage command effect receipt">
+        </div>
+      </div>
+      <div class="actions">
+        <a class="btn play" href="https://github.com/strangeinstruments/afterimage/releases/latest">Download v0.1.0</a>
+        <a class="btn" href="https://github.com/strangeinstruments/afterimage">Source (MIT)</a>
+      </div>
+    </article>
+
+    <article class="card">
+      <div>
+        <div class="card-num">SI-01 · OVERLAYFS DESKTOP BRANCHING</div>
+        <h2>Elsewhere</h2>
+        <p>Another version of here. Branch and experiment with your Linux desktop configuration in a rootless bubblewrap OverlayFS before applying or discarding changes.</p>
+      </div>
+      <div class="actions">
+        <a class="btn" href="https://github.com/strangeinstruments/elsewhere">GitHub (MIT)</a>
+      </div>
+    </article>
+  </div>
+
+  <div class="section-label">03 · Laboratory Catalogue</div>
+  <div class="catalogue">
+    <a class="item" href="https://github.com/strangeinstruments/sonotank"><strong>Sonotank</strong><span>Sculpt acoustic space. Hear the geometry.</span></a>
+    <a class="item" href="https://github.com/strangeinstruments/kilburn"><strong>Kilburn</strong><span>The invisible life of software.</span></a>
+    <a class="item" href="https://github.com/strangeinstruments/afferent"><strong>Afferent</strong><span>Towards artificial sensation.</span></a>
+    <a class="item" href="https://github.com/strangeinstruments/soma"><strong>SOMA</strong><span>The machine discovers its own body.</span></a>
+    <a class="item" href="https://github.com/strangeinstruments/omarchy-niri"><strong>Omarchy Niri</strong><span>An alternative way of inhabiting the desktop.</span></a>
+    <a class="item" href="https://night-packet.jetisle32.chatgpt.site/station.html"><strong>The Night Packet</strong><span>Evidence-linked dispatches &amp; local agent receiver.</span></a>
+  </div>
+
+  <footer>
+    <span>Open source · Independent · Curious · Zero trackers</span>
+    <span><a href="https://github.com/strangeinstruments">github.com/strangeinstruments</a> · <a href="https://ko-fi.com/brack6">Support on Ko-fi</a></span>
+  </footer>
+</div>
+</body>
+</html>

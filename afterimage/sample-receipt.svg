@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="722" viewBox="0 0 700 722">
+  <rect width="100%" height="100%" rx="14" fill="#0d1117"/>
+  <rect x="1" y="1" width="698" height="720" rx="13" fill="none" stroke="#242c3a" stroke-width="1"/>
+  <text x="24" y="46" fill="#7c8598" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" xml:space="preserve">╭──────────────────────────────────────────────────────────────────╮</text>
+  <text x="24" y="66" fill="#5eead4" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" xml:space="preserve">│  AFTERIMAGE  ·  command effect receipt                   v0.1.0  │</text>
+  <text x="24" y="86" fill="#7c8598" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" xml:space="preserve">├──────────────────────────────────────────────────────────────────┤</text>
+  <text x="24" y="106" fill="#d4d8e2" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" xml:space="preserve">│  CMD   python3 -c import os, pathlib; h=pathlib.Path(os.environ… │</text>
+  <text x="24" y="126" fill="#d4d8e2" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" xml:space="preserve">│  EXIT  0 (ok)   ·   TIME  0.04s   ·   DISK  +85.7 KiB            │</text>
+  <text x="24" y="146" fill="#7c8598" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" xml:space="preserve">├──────────────────────────────────────────────────────────────────┤</text>
+  <text x="24" y="166" fill="#d4d8e2" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" xml:space="preserve">│  + 45 created   ~ 1 modified   - 0 deleted                       │</text>
+  <text x="24" y="186" fill="#f472b6" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" xml:space="preserve">│  ! 1 persistence  ·  1 path_bin  ·  1 shell                      │</text>
+  <text x="24" y="206" fill="#d4d8e2" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" xml:space="preserve">│                                                                  │</text>
+  <text x="24" y="226" fill="#f472b6" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" xml:space="preserve">│  [!] PERSISTENCE &amp; AUTOSTART                                     │</text>
+  <text x="24" y="246" fill="#86efac" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" xml:space="preserve">│    + ~/.config/systemd/user/demo-sync.timer (21 B)               │</text>
+  <text x="24" y="266" fill="#d4d8e2" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" xml:space="preserve">│                                                                  │</text>
+  <text x="24" y="286" fill="#f472b6" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" xml:space="preserve">│  [!] SHELL PROFILES                                              │</text>
+  <text x="24" y="306" fill="#fde047" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" xml:space="preserve">│    ~ ~/.bashrc (content, +37 B)                                  │</text>
+  <text x="24" y="326" fill="#d4d8e2" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" xml:space="preserve">│                                                                  │</text>
+  <text x="24" y="346" fill="#f472b6" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" xml:space="preserve">│  [!] EXECUTABLES ON PATH                                         │</text>
+  <text x="24" y="366" fill="#86efac" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" xml:space="preserve">│    + ~/.local/bin/demo-cli (+x, 18 B)                            │</text>
+  <text x="24" y="386" fill="#d4d8e2" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" xml:space="preserve">│                                                                  │</text>
+  <text x="24" y="406" fill="#d4d8e2" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" xml:space="preserve">│  WORKSPACE                                                       │</text>
+  <text x="24" y="426" fill="#86efac" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" xml:space="preserve">│    + node_modules/ (42 files, +84.0 KiB)                         │</text>
+  <text x="24" y="446" fill="#86efac" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" xml:space="preserve">│    + package-lock.json (1.6 KiB)                                 │</text>
+  <text x="24" y="466" fill="#7c8598" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" xml:space="preserve">├──────────────────────────────────────────────────────────────────┤</text>
+  <text x="24" y="486" fill="#7c8598" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" xml:space="preserve">│  SCOPE  5 $HOME persistence/config surfaces, /tmp/tmpuuw9nwxk/…  │</text>
+  <text x="24" y="506" fill="#7c8598" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" xml:space="preserve">│  NOTE   before/after snapshot only · not a sandbox or causal trace│</text>
+  <text x="24" y="526" fill="#7c8598" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" xml:space="preserve">╰──────────────────────────────────────────────────────────────────╯</text>
+  <text x="24" y="546" fill="#d4d8e2" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" xml:space="preserve"></text>
+  <text x="24" y="566" fill="#d4d8e2" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" xml:space="preserve">── diff: ~/.bashrc ──</text>
+  <text x="24" y="586" fill="#d4d8e2" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" xml:space="preserve">--- a/~/.bashrc</text>
+  <text x="24" y="606" fill="#d4d8e2" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" xml:space="preserve">+++ b/~/.bashrc</text>
+  <text x="24" y="626" fill="#d4d8e2" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" xml:space="preserve">@@ -1,2 +1,3 @@</text>
+  <text x="24" y="646" fill="#d4d8e2" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" xml:space="preserve"> # bashrc</text>
+  <text x="24" y="666" fill="#d4d8e2" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" xml:space="preserve"> export EDITOR=nvim</text>
+  <text x="24" y="686" fill="#d4d8e2" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" xml:space="preserve">+export PATH=&quot;$HOME/.local/bin:$PATH&quot;</text>
+</svg>

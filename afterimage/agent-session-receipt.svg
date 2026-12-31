@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="342" viewBox="0 0 700 342">
+  <rect width="100%" height="100%" rx="14" fill="#0d1117"/>
+  <rect x="1" y="1" width="698" height="340" rx="13" fill="none" stroke="#242c3a" stroke-width="1"/>
+  <text x="24" y="46" fill="#7c8598" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" xml:space="preserve">╭──────────────────────────────────────────────────────────────────╮</text>
+  <text x="24" y="66" fill="#5eead4" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" xml:space="preserve">│  AFTERIMAGE  ·  command effect receipt                   v0.1.0  │</text>
+  <text x="24" y="86" fill="#7c8598" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" xml:space="preserve">├──────────────────────────────────────────────────────────────────┤</text>
+  <text x="24" y="106" fill="#d4d8e2" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" xml:space="preserve">│  CMD   codex exec --skip-git-repo-check -s workspace-write -C /… │</text>
+  <text x="24" y="126" fill="#d4d8e2" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" xml:space="preserve">│  EXIT  0 (ok)   ·   TIME  8.42s   ·   DISK  +31 B                │</text>
+  <text x="24" y="146" fill="#7c8598" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" xml:space="preserve">├──────────────────────────────────────────────────────────────────┤</text>
+  <text x="24" y="166" fill="#d4d8e2" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" xml:space="preserve">│  + 1 created   ~ 0 modified   - 0 deleted                        │</text>
+  <text x="24" y="186" fill="#d4d8e2" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" xml:space="preserve">│                                                                  │</text>
+  <text x="24" y="206" fill="#d4d8e2" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" xml:space="preserve">│  WORKSPACE                                                       │</text>
+  <text x="24" y="226" fill="#86efac" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" xml:space="preserve">│    + hello.py (31 B)                                             │</text>
+  <text x="24" y="246" fill="#7c8598" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" xml:space="preserve">├──────────────────────────────────────────────────────────────────┤</text>
+  <text x="24" y="266" fill="#7c8598" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" xml:space="preserve">│  SCOPE  5 $HOME persistence/config surfaces, /tmp/tmp.E704g2Yf…  │</text>
+  <text x="24" y="286" fill="#7c8598" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" xml:space="preserve">│  NOTE   before/after snapshot only · not a sandbox or causal trace│</text>
+  <text x="24" y="306" fill="#7c8598" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" xml:space="preserve">╰──────────────────────────────────────────────────────────────────╯</text>
+</svg>
