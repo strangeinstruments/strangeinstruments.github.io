@@ -1,0 +1,692 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Portolan — Strange Instruments</title>
+<style>
+  :root {
+    --bg: #efe8d8; --surface: #e5dcc8; --ink: #221d17; --muted: #6c6254;
+    --hairline: rgba(34, 29, 23, 0.15); --accent: #a83828;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; background: var(--bg); color: var(--ink); overflow: hidden; }
+  body {
+    display: flex; flex-direction: column;
+    font-family: "Georgia", "Iowan Old Style", "Palatino Linotype", serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  header {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 10px; padding: 11px 22px; border-bottom: 1px solid var(--hairline); background: var(--bg);
+  }
+  .title-block { display: flex; align-items: baseline; gap: 12px; }
+  h1 { margin: 0; font-size: 14px; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase; }
+  .sub { font: 10.5px/1 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--muted); letter-spacing: 0.06em; }
+  .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+  input[type=text], select, button {
+    background: transparent; color: var(--ink); border: 1px solid var(--hairline);
+    border-radius: 3px; padding: 5px 9px;
+    font: 11px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  input[type=text] { background: rgba(255, 252, 244, 0.55); }
+  #seedInput { width: 158px; }
+  #dedicationInput { width: 148px; }
+  button, select { cursor: pointer; }
+  button:hover, select:hover { border-color: var(--ink); }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #faf6ee; font-weight: 600; }
+
+  #wrap {
+    flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center;
+    padding: 14px; position: relative;
+  }
+  canvas {
+    max-width: 100%; max-height: 100%; width: auto; height: auto;
+    aspect-ratio: 11 / 7.5;
+    box-shadow: 0 20px 52px rgba(30, 22, 12, 0.24);
+    border: 1px solid rgba(90, 72, 46, 0.45);
+    cursor: crosshair; background: #f2ead8;
+  }
+  .toast {
+    position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%);
+    background: #221d17; color: #f4ecdc; padding: 6px 14px; border-radius: 3px;
+    font: 11px/1.3 ui-monospace, SFMono-Regular, Menlo, monospace;
+    opacity: 0; pointer-events: none; transition: opacity 0.25s;
+  }
+  .toast.show { opacity: 0.94; }
+
+  footer {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 12px; padding: 10px 22px; border-top: 1px solid var(--hairline); background: var(--surface);
+    font: 11px/1.3 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--muted);
+  }
+  .dials { display: flex; flex-wrap: wrap; align-items: center; gap: 15px; }
+  label.ctrl { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
+  input[type=range] { width: 88px; height: 20px; accent-color: var(--accent); cursor: pointer; }
+  @media (max-width: 780px) {
+    header, footer { padding: 9px 12px; }
+    .sub, #dedicationInput { display: none; }
+    #seedInput { width: 128px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="title-block">
+    <h1>Portolan</h1>
+    <span class="sub">SI-06 · PERSONAL CARTOGRAPHY · GEN P1</span>
+  </div>
+  <div class="bar">
+    <input id="seedInput" type="text" value="MARE INCOGNITUM" placeholder="Name, date, or poem…" aria-label="Private seed phrase">
+    <input id="dedicationInput" type="text" value="" placeholder="Dedication (optional)" aria-label="Cartouche dedication">
+    <select id="styleSel" aria-label="Historical chart style">
+      <option value="vellum">Mallorcan Vellum (1375)</option>
+      <option value="copper">Admiralty Copperplate (1790)</option>
+      <option value="nocturne">Nocturnal Star Chart</option>
+    </select>
+    <button id="genBtn" class="primary">Chart</button>
+    <button id="randBtn">Random</button>
+    <button id="shareBtn" title="Copy privacy-preserving chart link (never reveals your seed phrase)">Share Code</button>
+    <button id="exportBtn" title="Export 3300×2250 px (300 DPI at 11×7.5 in) print PNG">Print PNG</button>
+  </div>
+</header>
+
+<div id="wrap">
+  <canvas id="chart" width="1100" height="750"></canvas>
+  <div class="toast" id="toast"></div>
+</div>
+
+<footer>
+  <div class="dials">
+    <label class="ctrl">Sea <input id="seaSlider" type="range" min="0.34" max="0.62" step="0.01" value="0.48"></label>
+    <label class="ctrl"><input id="rhumbChk" type="checkbox" checked> Rhumbs</label>
+    <label class="ctrl"><input id="bathyChk" type="checkbox" checked> Shoals</label>
+    <label class="ctrl"><input id="hachureChk" type="checkbox" checked> Relief</label>
+    <label class="ctrl"><input id="routesChk" type="checkbox" checked> Sea Lanes</label>
+  </div>
+  <span id="statusNote">Click two points to plot rhumb bearing · Generator P1</span>
+</footer>
+
+<script>
+const canvas = document.getElementById("chart");
+const ctx = canvas.getContext("2d");
+const seedInput = document.getElementById("seedInput");
+const dedicationInput = document.getElementById("dedicationInput");
+const styleSel = document.getElementById("styleSel");
+const seaSlider = document.getElementById("seaSlider");
+const rhumbChk = document.getElementById("rhumbChk");
+const bathyChk = document.getElementById("bathyChk");
+const hachureChk = document.getElementById("hachureChk");
+const routesChk = document.getElementById("routesChk");
+const statusNote = document.getElementById("statusNote");
+const toastEl = document.getElementById("toast");
+
+const BASE_W = 1100, BASE_H = 750;
+const GW = 220, GH = 150;
+const GEN_VER = "P1";
+
+const STYLES = {
+  vellum: {
+    sea: "#efe5cf", seaDeep: "#e6dac0", landLow: [232, 220, 190], landHigh: [198, 178, 142],
+    coast: "#241d15", coastHalo: "rgba(45, 102, 89, 0.14)", shoal: "rgba(38, 30, 21, 0.34)",
+    rhumbMain: "rgba(34, 29, 23, 0.24)", rhumbHalf: "rgba(45, 102, 89, 0.24)", rhumbQtr: "rgba(168, 56, 40, 0.18)",
+    hachure: "rgba(54, 42, 28, 0.56)", route: "rgba(168, 56, 40, 0.55)",
+    ink: "#221d17", muted: "#6b6052", accent: "#a83828", gold: "#b0893e",
+    cartoucheBg: "#f5eddc", grainLight: "rgba(255,250,240,0.06)", grainDark: "rgba(105,82,48,0.04)"
+  },
+  copper: {
+    sea: "#f6f4ee", seaDeep: "#efece4", landLow: [242, 240, 234], landHigh: [210, 208, 202],
+    coast: "#18222c", coastHalo: "rgba(24, 34, 44, 0.08)", shoal: "rgba(24, 34, 44, 0.28)",
+    rhumbMain: "rgba(24, 34, 44, 0.20)", rhumbHalf: "rgba(24, 34, 44, 0.12)", rhumbQtr: "rgba(24, 34, 44, 0.08)",
+    hachure: "rgba(24, 34, 44, 0.48)", route: "rgba(34, 62, 88, 0.52)",
+    ink: "#16202a", muted: "#586573", accent: "#234a6b", gold: "#586573",
+    cartoucheBg: "#faf9f5", grainLight: "rgba(255,255,255,0.04)", grainDark: "rgba(20,30,40,0.025)"
+  },
+  nocturne: {
+    sea: "#121822", seaDeep: "#0d121a", landLow: [34, 43, 56], landHigh: [56, 68, 84],
+    coast: "#e2d4b4", coastHalo: "rgba(226, 212, 180, 0.10)", shoal: "rgba(226, 212, 180, 0.28)",
+    rhumbMain: "rgba(226, 212, 180, 0.20)", rhumbHalf: "rgba(116, 176, 168, 0.18)", rhumbQtr: "rgba(204, 128, 96, 0.14)",
+    hachure: "rgba(226, 212, 180, 0.34)", route: "rgba(218, 174, 102, 0.58)",
+    ink: "#e8dfc8", muted: "#939ba8", accent: "#d49c52", gold: "#d49c52",
+    cartoucheBg: "#171f2b", grainLight: "rgba(255,248,230,0.03)", grainDark: "rgba(0,0,0,0.08)"
+  }
+};
+
+// Pure-JS deterministic 64-bit hash (FNV-1a double-lane) for instant zero-async P1 coordinate codes
+// Non-reversible: sharing P1-XXXX-XXXX-XXXX never exposes the original private seed phrase.
+function seedToChartCode(raw) {
+  const s = raw.trim();
+  if (/^P1-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}$/i.test(s)) {
+    return s.toUpperCase();
+  }
+  const mix = (str, init) => {
+    let h = init >>> 0;
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619) >>> 0;
+      h ^= (h >>> 13);
+    }
+    return h >>> 0;
+  };
+  const h1 = mix("P1:" + s, 0x811c9dc5);
+  const h2 = mix(s + ":PORTOLAN", 0x9e3779b9);
+  const h3 = mix("SI06:" + s + ":" + s.length, 0x517cc1b7);
+  const hex = n => (n & 0xffff).toString(16).toUpperCase().padStart(4, "0");
+  return `${GEN_VER}-${hex(h1 ^ (h2 >>> 16))}-${hex(h2 ^ (h3 >>> 16))}-${hex(h3 ^ (h1 >>> 16))}`;
+}
+
+function codeToIntSeed(code) {
+  let h = 2166136261 >>> 0;
+  for (let i = 0; i < code.length; i++) {
+    h ^= code.charCodeAt(i);
+    h = Math.imul(h, 16777619) >>> 0;
+  }
+  return h || 1;
+}
+
+function mulberry32(a) {
+  return function() {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function makeNoise2D(seed) {
+  const rng = mulberry32(seed);
+  const perm = new Uint8Array(512);
+  const base = Array.from({ length: 256 }, (_, i) => i);
+  for (let i = 255; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    [base[i], base[j]] = [base[j], base[i]];
+  }
+  for (let i = 0; i < 512; i++) perm[i] = base[i & 255];
+  const fade = t => t * t * t * (t * (t * 6 - 15) + 10);
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const val = (ix, iy) => perm[(perm[ix & 255] + iy) & 255] / 255;
+  return (x, y) => {
+    const xi = Math.floor(x), yi = Math.floor(y);
+    const xf = x - xi, yf = y - yi;
+    const u = fade(xf), v = fade(yf);
+    return lerp(lerp(val(xi, yi), val(xi + 1, yi), u), lerp(val(xi, yi + 1), val(xi + 1, yi + 1), u), v);
+  };
+}
+
+const PORT_PRE = ["Porto", "Vila", "San", "Cabo", "Punta", "Baía", "Torre", "Faro"];
+const SEA_NAMES = ["Mare", "Golfo", "Strait", "Sound", "Channel", "Reach"];
+const ROOTS = [
+  "Alabaster", "Velho", "Vesper", "Saffron", "Ochre", "Cinder", "Saline",
+  "Lumen", "Boreal", "Amber", "Meridian", "Opal", "Vermeil", "Tallow",
+  "Solstice", "Orchard", "Chalk", "Cairn", "Aurelia", "brine"
+];
+const EPOCHS = [
+  "the Third Salt Truce", "the Lantern Concord", "the Winter Sounding",
+  "the Amber Solstice", "the Second Astrolabe", "the Quiet Meridian"
+];
+
+let currentCode = "";
+let elev = new Float32Array(GW * GH);
+let measurePts = [];
+
+function buildWorld(code) {
+  const seed = codeToIntSeed(code);
+  const rng = mulberry32(seed);
+  const n1 = makeNoise2D(seed);
+  const n2 = makeNoise2D(seed ^ 0x9e3779b9);
+
+  // Generate a coherent tectonic archipelago arc (curved spine of 3-4 volcanic/continental basins)
+  const arcAngle = rng() * Math.PI * 2;
+  const arcCurve = (rng() - 0.5) * 0.45;
+  const basins = Array.from({ length: 4 }, (_, k) => {
+    const t = (k / 3) - 0.5;
+    const bx = 0.5 + Math.cos(arcAngle) * t * 0.52 - Math.sin(arcAngle) * (t * t) * arcCurve;
+    const by = 0.5 + Math.sin(arcAngle) * t * 0.48 + Math.cos(arcAngle) * (t * t) * arcCurve;
+    return { x: bx, y: by, r: 0.14 + rng() * 0.14, w: 0.24 + rng() * 0.14 };
+  });
+
+  for (let j = 0; j < GH; j++) {
+    for (let i = 0; i < GW; i++) {
+      const nx = i / GW, ny = j / GH;
+      // Domain-warped fBm for authentic fjords, coves, and headlands
+      const wx = nx + (n2(nx * 2.8, ny * 2.8) - 0.5) * 0.11;
+      const wy = ny + (n2(nx * 2.8 + 4.3, ny * 2.8 + 1.9) - 0.5) * 0.11;
+
+      let v = 0, amp = 0.50, freq = 3.1;
+      for (let o = 0; o < 5; o++) {
+        v += amp * n1(wx * freq + o * 5.7, wy * freq + o * 3.1);
+        freq *= 2.04; amp *= 0.5;
+      }
+      // Tectonic archipelago arc lift
+      let lift = 0;
+      for (let b = 0; b < basins.length; b++) {
+        const d2 = (nx - basins[b].x) ** 2 + (ny - basins[b].y) ** 2;
+        lift += basins[b].w * Math.exp(-d2 / (2 * basins[b].r * basins[b].r));
+      }
+      const dx = (nx - 0.5) * 1.95, dy = (ny - 0.5) * 1.95;
+      const edge = Math.max(0, 1 - Math.pow(dx * dx + dy * dy, 1.6) * 0.48);
+      elev[j * GW + i] = Math.min(1.0, (v * 0.78 + lift * 0.85) * edge);
+    }
+  }
+}
+
+// Marching-squares contour segments for smooth, hand-inked coastlines (zero blocky pixels!)
+function traceContours(threshold) {
+  const segs = [];
+  const interp = (a, b) => Math.abs(b - a) < 1e-6 ? 0.5 : (threshold - a) / (b - a);
+  for (let j = 0; j < GH - 1; j++) {
+    for (let i = 0; i < GW - 1; i++) {
+      const v0 = elev[j * GW + i];
+      const v1 = elev[j * GW + i + 1];
+      const v2 = elev[(j + 1) * GW + i + 1];
+      const v3 = elev[(j + 1) * GW + i];
+      const idx = (v0 > threshold ? 8 : 0) | (v1 > threshold ? 4 : 0) | (v2 > threshold ? 2 : 0) | (v3 > threshold ? 1 : 0);
+      if (idx === 0 || idx === 15) continue;
+      const top    = [i + interp(v0, v1), j];
+      const right  = [i + 1, j + interp(v1, v2)];
+      const bottom = [i + interp(v3, v2), j + 1];
+      const left   = [i, j + interp(v0, v3)];
+      const pairs = {
+        1: [[left, bottom]], 2: [[bottom, right]], 3: [[left, right]],
+        4: [[top, right]], 5: [[top, left], [bottom, right]], 6: [[top, bottom]],
+        7: [[top, left]], 8: [[top, left]], 9: [[top, bottom]],
+        10: [[top, right], [left, bottom]], 11: [[top, right]], 12: [[left, right]],
+        13: [[bottom, right]], 14: [[left, bottom]]
+      }[idx];
+      if (pairs) for (const p of pairs) segs.push(p);
+    }
+  }
+  return segs;
+}
+
+function drawCompassRose(c, cx, cy, r, pal, drawRhumbs) {
+  c.save();
+  c.translate(cx, cy);
+  if (drawRhumbs) {
+    for (let k = 0; k < 16; k++) {
+      const ang = (k / 16) * Math.PI * 2;
+      c.beginPath();
+      c.moveTo(0, 0);
+      c.lineTo(Math.cos(ang) * 1600, Math.sin(ang) * 1600);
+      if (k % 4 === 0) { c.strokeStyle = pal.rhumbMain; c.lineWidth = 0.9; }
+      else if (k % 2 === 0) { c.strokeStyle = pal.rhumbHalf; c.lineWidth = 0.72; }
+      else { c.strokeStyle = pal.rhumbQtr; c.lineWidth = 0.52; }
+      c.stroke();
+    }
+  }
+  c.beginPath(); c.arc(0, 0, r * 0.74, 0, Math.PI * 2);
+  c.strokeStyle = pal.rhumbMain; c.lineWidth = 0.9; c.stroke();
+  c.beginPath(); c.arc(0, 0, r * 0.52, 0, Math.PI * 2);
+  c.strokeStyle = pal.rhumbMain; c.lineWidth = 0.5; c.stroke();
+
+  for (let k = 0; k < 8; k++) {
+    const ang = (k / 8) * Math.PI * 2 - Math.PI / 2;
+    const len = k % 2 === 0 ? r : r * 0.66;
+    const hw = k % 2 === 0 ? r * 0.16 : r * 0.10;
+    c.beginPath();
+    c.moveTo(0, 0);
+    c.lineTo(Math.cos(ang - 0.36) * hw, Math.sin(ang - 0.36) * hw);
+    c.lineTo(Math.cos(ang) * len, Math.sin(ang) * len);
+    c.closePath();
+    c.fillStyle = k === 0 ? pal.accent : pal.ink;
+    c.fill();
+
+    c.beginPath();
+    c.moveTo(0, 0);
+    c.lineTo(Math.cos(ang + 0.36) * hw, Math.sin(ang + 0.36) * hw);
+    c.lineTo(Math.cos(ang) * len, Math.sin(ang) * len);
+    c.closePath();
+    c.fillStyle = pal.cartoucheBg;
+    c.fill();
+    c.strokeStyle = pal.ink; c.lineWidth = 0.65; c.stroke();
+  }
+  c.restore();
+}
+
+function drawChartToContext(c, scale) {
+  const pal = STYLES[styleSel.value] || STYLES.vellum;
+  const sea = parseFloat(seaSlider.value);
+  const rngGrain = mulberry32(codeToIntSeed(currentCode) ^ 0x13579bdf);
+  const rngRoses = mulberry32(codeToIntSeed(currentCode) ^ 0x517cc1b7);
+  const rngRoutes = mulberry32(codeToIntSeed(currentCode) ^ 0x2468ace0);
+  const rngNames = mulberry32(codeToIntSeed(currentCode) ^ 0x7f4a7c15);
+
+  c.save();
+  c.scale(scale, scale);
+
+  // 1. Aged vellum / rag paper sea ground
+  const grad = c.createRadialGradient(BASE_W * 0.5, BASE_H * 0.5, 120, BASE_W * 0.5, BASE_H * 0.5, 760);
+  grad.addColorStop(0, pal.sea);
+  grad.addColorStop(1, pal.seaDeep);
+  c.fillStyle = grad;
+  c.fillRect(0, 0, BASE_W, BASE_H);
+
+  // Subtle rag-paper fiber grain
+  for (let i = 0; i < 4800; i++) {
+    c.fillStyle = i % 2 ? pal.grainDark : pal.grainLight;
+    c.fillRect(rngGrain() * BASE_W, rngGrain() * BASE_H, 1.8, 1.8);
+  }
+
+  const sx = BASE_W / (GW - 1), sy = BASE_H / (GH - 1);
+
+  // 2. Soft coastal bathymetry halo & stippled shoals
+  if (bathyChk.checked) {
+    for (let j = 1; j < GH - 1; j++) {
+      for (let i = 1; i < GW - 1; i++) {
+        const e = elev[j * GW + i];
+        if (e <= sea && e > sea - 0.052) {
+          c.fillStyle = pal.coastHalo;
+          c.fillRect(i * sx - 0.5, j * sy - 0.5, sx + 1, sy + 1);
+        }
+      }
+    }
+    const shoalSegs = traceContours(sea - 0.024);
+    c.strokeStyle = pal.shoal;
+    c.lineWidth = 0.7;
+    c.setLineDash([2, 3]);
+    c.beginPath();
+    for (const [a, b] of shoalSegs) {
+      c.moveTo(a[0] * sx, a[1] * sy);
+      c.lineTo(b[0] * sx, b[1] * sy);
+    }
+    c.stroke();
+    c.setLineDash([]);
+  }
+
+  // 3. Smooth landmass tint (interpolated fill + crisp marching-squares ink coastline!)
+  const peaks = [];
+  const ports = [];
+  const hazards = [];
+
+  for (let j = 1; j < GH - 1; j++) {
+    for (let i = 1; i < GW - 1; i++) {
+      const e = elev[j * GW + i];
+      if (e > sea) {
+        const hi = Math.min(1, (e - sea) / 0.30);
+        const r = Math.round(pal.landLow[0] + hi * (pal.landHigh[0] - pal.landLow[0]));
+        const g = Math.round(pal.landLow[1] + hi * (pal.landHigh[1] - pal.landLow[1]));
+        const b = Math.round(pal.landLow[2] + hi * (pal.landHigh[2] - pal.landLow[2]));
+        c.fillStyle = `rgb(${r},${g},${b})`;
+        c.fillRect(i * sx - 0.4, j * sy - 0.4, sx + 0.8, sy + 0.8);
+
+        if (e > sea + 0.13 && i % 6 === 0 && j % 6 === 0) {
+          peaks.push({ x: i * sx, y: j * sy, h: e - sea });
+        }
+        // Sheltered harbour candidate: land cell bordering 2+ sea cells
+        const seaN = (elev[j * GW + i - 1] <= sea ? 1 : 0) + (elev[j * GW + i + 1] <= sea ? 1 : 0)
+                   + (elev[(j - 1) * GW + i] <= sea ? 1 : 0) + (elev[(j + 1) * GW + i] <= sea ? 1 : 0);
+        if (seaN >= 2 && e < sea + 0.045 && i > 14 && i < GW - 14 && j > 14 && j < GH - 14) {
+          if (ports.every(pt => Math.hypot(pt.x - i * sx, pt.y - j * sy) > 105)) {
+            ports.push({ x: i * sx, y: j * sy });
+          }
+        }
+      } else if (e > sea - 0.014 && i % 9 === 0 && j % 9 === 0) {
+        if (hazards.every(hz => Math.hypot(hz.x - i * sx, hz.y - j * sy) > 85)) {
+          hazards.push({ x: i * sx, y: j * sy });
+        }
+      }
+    }
+  }
+
+  // Smooth hand-inked marching-squares coastline
+  const coastSegs = traceContours(sea);
+  c.strokeStyle = pal.coast;
+  c.lineWidth = 1.45;
+  c.lineCap = "round";
+  c.beginPath();
+  for (const [a, b] of coastSegs) {
+    c.moveTo(a[0] * sx, a[1] * sy);
+    c.lineTo(b[0] * sx, b[1] * sy);
+  }
+  c.stroke();
+
+  // 4. Engraved mountain hachures along highland spines
+  if (hachureChk.checked) {
+    c.strokeStyle = pal.hachure;
+    c.lineWidth = 0.85;
+    peaks.forEach(pk => {
+      const sz = 5.5 + pk.h * 24;
+      c.beginPath();
+      c.moveTo(pk.x - sz, pk.y + sz * 0.52);
+      c.quadraticCurveTo(pk.x - sz * 0.2, pk.y - sz * 0.42, pk.x, pk.y - sz * 0.68);
+      c.quadraticCurveTo(pk.x + sz * 0.28, pk.y - sz * 0.36, pk.x + sz, pk.y + sz * 0.52);
+      c.stroke();
+      for (let t = 0.18; t < 0.88; t += 0.22) {
+        c.beginPath();
+        c.moveTo(pk.x + sz * t * 0.45, pk.y - sz * (0.48 - t * 0.55));
+        c.lineTo(pk.x + sz * t * 0.82, pk.y + sz * 0.45);
+        c.stroke();
+      }
+    });
+  }
+
+  // 5. Authentic portolan shoal crosses (+ +)
+  if (bathyChk.checked) {
+    c.strokeStyle = pal.shoal;
+    c.lineWidth = 0.9;
+    hazards.slice(0, 14).forEach(hz => {
+      c.beginPath();
+      c.moveTo(hz.x - 3, hz.y); c.lineTo(hz.x + 3, hz.y);
+      c.moveTo(hz.x, hz.y - 3); c.lineTo(hz.x, hz.y + 3);
+      c.stroke();
+    });
+  }
+
+  // 6. Compass roses + portolan rhumb-line web
+  const r1x = 175 + rngRoses() * 140, r1y = 190 + rngRoses() * 360;
+  const r2x = 770 + rngRoses() * 160, r2y = 175 + rngRoses() * 370;
+  drawCompassRose(c, r1x, r1y, 40, pal, rhumbChk.checked);
+  drawCompassRose(c, r2x, r2y, 26, pal, rhumbChk.checked);
+
+  // 7. Inhabited ports & maritime trade routes (independent RNG stream so toggling routes never shifts names!)
+  const selPorts = ports.slice(0, 8);
+  if (routesChk.checked && selPorts.length >= 2) {
+    c.strokeStyle = pal.route;
+    c.lineWidth = 1.05;
+    c.setLineDash([4, 5]);
+    for (let i = 0; i < selPorts.length - 1; i++) {
+      const a = selPorts[i], b = selPorts[i + 1];
+      if (Math.hypot(a.x - b.x, a.y - b.y) < 340) {
+        const mx = (a.x + b.x) / 2 + (rngRoutes() - 0.5) * 44;
+        const my = (a.y + b.y) / 2 + (rngRoutes() - 0.5) * 44;
+        c.beginPath();
+        c.moveTo(a.x, a.y);
+        c.quadraticCurveTo(mx, my, b.x, b.y);
+        c.stroke();
+      }
+    }
+    c.setLineDash([]);
+  }
+
+  const usedNames = new Set();
+  c.font = "italic 11.5px Georgia, serif";
+  selPorts.forEach((pt, idx) => {
+    c.beginPath();
+    c.arc(pt.x, pt.y, 3.2, 0, Math.PI * 2);
+    c.fillStyle = idx % 3 === 0 ? pal.accent : pal.ink;
+    c.fill();
+    c.strokeStyle = pal.cartoucheBg; c.lineWidth = 1; c.stroke();
+
+    let name = `${PORT_PRE[Math.floor(rngNames() * PORT_PRE.length)]} ${ROOTS[Math.floor(rngNames() * ROOTS.length)]}`;
+    for (let tries = 0; tries < 20 && usedNames.has(name); tries++) {
+      name = `${PORT_PRE[Math.floor(rngNames() * PORT_PRE.length)]} ${ROOTS[Math.floor(rngNames() * ROOTS.length)]}`;
+    }
+    usedNames.add(name);
+    c.fillStyle = idx % 3 === 0 ? pal.accent : pal.ink;
+    c.textAlign = pt.x > BASE_W * 0.5 ? "right" : "left";
+    c.fillText(name, pt.x + (pt.x > BASE_W * 0.5 ? -8 : 8), pt.y + 4);
+  });
+
+  // Grand sea title across open water
+  const seaTitle = `${SEA_NAMES[Math.floor(rngNames() * SEA_NAMES.length)].toUpperCase()}  OF  ${ROOTS[Math.floor(rngNames() * ROOTS.length)].toUpperCase()}`;
+  c.font = "italic 18px Georgia, serif";
+  c.fillStyle = pal.muted;
+  c.globalAlpha = 0.55;
+  c.textAlign = "center";
+  c.fillText(seaTitle, BASE_W * 0.5, BASE_H - 46);
+  c.globalAlpha = 1;
+
+  // 8. Engraved cartouche with optional dedication & P1 coordinate code
+  const ded = dedicationInput.value.trim();
+  const epoch = EPOCHS[Math.floor(rngNames() * EPOCHS.length)];
+  const cH = ded ? 86 : 68;
+  c.fillStyle = pal.cartoucheBg;
+  c.strokeStyle = pal.ink;
+  c.lineWidth = 1.25;
+  c.fillRect(32, 28, 286, cH);
+  c.strokeRect(32, 28, 286, cH);
+  c.lineWidth = 0.6;
+  c.strokeRect(36, 32, 278, cH - 8);
+
+  c.fillStyle = pal.ink;
+  c.font = "700 12.5px Georgia, serif";
+  c.textAlign = "left";
+  c.fillText(`CHART ${currentCode}`, 46, 51);
+  c.fillStyle = pal.muted;
+  c.font = "italic 11px Georgia, serif";
+  c.fillText(`Surveyed in ${epoch} · ${selPorts.length} ports`, 46, 68);
+  if (ded) {
+    c.fillStyle = pal.accent;
+    c.font = "italic 11.5px Georgia, serif";
+    c.fillText(ded.slice(0, 36), 46, 86);
+  }
+  c.fillStyle = pal.muted;
+  c.font = "9.5px ui-monospace, SFMono-Regular, Menlo, monospace";
+  c.fillText("STRANGE INSTRUMENTS · PORTOLAN P1", 46, 28 + cH - 11);
+
+  // 9. Engraved scale bar (bottom-right)
+  c.strokeStyle = pal.ink; c.lineWidth = 1;
+  const sbX = BASE_W - 186, sbY = BASE_H - 34;
+  c.strokeRect(sbX, sbY, 140, 6);
+  for (let k = 0; k < 5; k++) {
+    if (k % 2 === 0) { c.fillStyle = pal.ink; c.fillRect(sbX + k * 28, sbY, 28, 6); }
+  }
+  c.fillStyle = pal.muted;
+  c.font = "9px ui-monospace, SFMono-Regular, Menlo, monospace";
+  c.textAlign = "center";
+  c.fillText("0         25         50 LEAGUES", sbX + 70, sbY - 5);
+
+  // 10. Double neatline border with degree ticks
+  c.strokeStyle = pal.ink;
+  c.lineWidth = 1.6;
+  c.strokeRect(10, 10, BASE_W - 20, BASE_H - 20);
+  c.lineWidth = 0.7;
+  c.strokeRect(16, 16, BASE_W - 32, BASE_H - 32);
+
+  // User-plotted rhumb bearing line (interactive canvas only)
+  if (scale === 1 && measurePts.length === 2) {
+    const [a, b] = measurePts;
+    c.strokeStyle = pal.accent;
+    c.lineWidth = 1.6;
+    c.setLineDash([6, 4]);
+    c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); c.stroke();
+    c.setLineDash([]);
+    [a, b].forEach(pt => {
+      c.beginPath(); c.arc(pt.x, pt.y, 4, 0, Math.PI * 2);
+      c.fillStyle = pal.accent; c.fill();
+    });
+  }
+
+  c.restore();
+}
+
+function showToast(msg) {
+  toastEl.textContent = msg;
+  toastEl.classList.add("show");
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => toastEl.classList.remove("show"), 2600);
+}
+
+function renderInteractive() {
+  drawChartToContext(ctx, 1);
+}
+
+function regenerate(fromUrlCode) {
+  measurePts = [];
+  currentCode = fromUrlCode || seedToChartCode(seedInput.value || "MARE INCOGNITUM");
+  statusNote.textContent = `Chart ${currentCode} · Click two points to plot rhumb bearing`;
+  buildWorld(currentCode);
+  renderInteractive();
+}
+
+const RANDOM_SEAS = [
+  "MARE INCOGNITUM", "ARCHIPELAGO OF GLASS", "CAPE OF GOOD SILENCE",
+  "SEA OF SAFFRON", "STRAIT OF ALABASTER", "ISLES OF SAINT JUDE", "NORTHERN SHOALS"
+];
+
+document.getElementById("genBtn").addEventListener("click", () => regenerate());
+document.getElementById("randBtn").addEventListener("click", () => {
+  seedInput.value = RANDOM_SEAS[Math.floor(Math.random() * RANDOM_SEAS.length)] + " " + Math.floor(1380 + Math.random() * 290);
+  regenerate();
+});
+document.getElementById("shareBtn").addEventListener("click", async () => {
+  const base = window.location.origin !== "null" ? (window.location.origin + window.location.pathname) : window.location.href.split("?")[0].split("#")[0];
+  const url = new URL(base);
+  url.searchParams.set("chart", currentCode);
+  url.searchParams.set("style", styleSel.value);
+  url.searchParams.set("sea", seaSlider.value);
+  if (dedicationInput.value.trim()) url.searchParams.set("ded", dedicationInput.value.trim());
+  const shareStr = url.toString();
+  try {
+    await navigator.clipboard.writeText(shareStr);
+    showToast(`Copied share link (${currentCode}) — original seed phrase omitted`);
+  } catch (e) {
+    showToast(`Chart code: ${currentCode}`);
+  }
+});
+document.getElementById("exportBtn").addEventListener("click", () => {
+  // Render high-resolution 3300x2250 px (300 DPI at 11x7.5 in) print PNG via memory-safe toBlob()
+  const hi = document.createElement("canvas");
+  hi.width = BASE_W * 3;
+  hi.height = BASE_H * 3;
+  const hctx = hi.getContext("2d");
+  drawChartToContext(hctx, 3);
+  hi.toBlob(blob => {
+    if (!blob) { showToast("Export failed in this browser"); return; }
+    const objUrl = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.download = `portolan-${currentCode.toLowerCase()}.png`;
+    a.href = objUrl;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(objUrl), 4000);
+    showToast(`Exported 3300×2250 px print chart: ${currentCode}`);
+  }, "image/png");
+});
+
+[seaSlider, styleSel, rhumbChk, bathyChk, hachureChk, routesChk, dedicationInput].forEach(el => {
+  el.addEventListener("input", renderInteractive);
+});
+
+canvas.addEventListener("click", ev => {
+  const r = canvas.getBoundingClientRect();
+  const pt = { x: ((ev.clientX - r.left) / r.width) * BASE_W, y: ((ev.clientY - r.top) / r.height) * BASE_H };
+  if (measurePts.length >= 2) measurePts = [];
+  measurePts.push(pt);
+  if (measurePts.length === 2) {
+    const dx = measurePts[1].x - measurePts[0].x;
+    const dy = measurePts[1].y - measurePts[0].y;
+    const deg = Math.round((Math.atan2(dx, -dy) * 180 / Math.PI + 360) % 360);
+    const leagues = (Math.hypot(dx, dy) * 0.42).toFixed(1);
+    statusNote.textContent = `${currentCode} · Rhumb bearing ${String(deg).padStart(3, "0")}° true · ${leagues} nautical leagues`;
+  } else {
+    statusNote.textContent = `${currentCode} · Origin marked — click destination`;
+  }
+  renderInteractive();
+});
+
+// Load shared URL parameters with strict bounds validation (?chart=P1-...)
+const params = new URLSearchParams(window.location.search);
+const pStyle = params.get("style");
+if (pStyle && Object.hasOwn(STYLES, pStyle)) styleSel.value = pStyle;
+const pSea = parseFloat(params.get("sea"));
+if (Number.isFinite(pSea) && pSea >= 0.34 && pSea <= 0.62) seaSlider.value = pSea.toFixed(2);
+if (params.get("ded")) dedicationInput.value = params.get("ded").slice(0, 36);
+if (params.get("chart") && /^P1-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}$/i.test(params.get("chart"))) {
+  seedInput.value = params.get("chart").toUpperCase();
+  regenerate(params.get("chart").toUpperCase());
+} else {
+  regenerate();
+}
+</script>
+</body>
+</html>
