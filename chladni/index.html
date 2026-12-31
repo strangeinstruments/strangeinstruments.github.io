@@ -1,0 +1,643 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chladni — Strange Instruments</title>
+<style>
+  :root {
+    --bg: #f3efe6;
+    --surface: #eae4d6;
+    --ink: #1e1d1a;
+    --muted: #6c685f;
+    --hairline: rgba(30, 29, 26, 0.14);
+    --accent: #c4452b;
+    --brass: #a67c37;
+    --plate: #141311;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    height: 100%; margin: 0; background: var(--bg); color: var(--ink);
+    overflow: hidden; -webkit-font-smoothing: antialiased;
+  }
+  body {
+    display: flex; flex-direction: column;
+    font-family: "Inter", "Helvetica Neue", system-ui, -apple-system, sans-serif;
+  }
+  header {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 10px; padding: 13px 24px; border-bottom: 1px solid var(--hairline);
+    background: var(--bg); z-index: 2;
+  }
+  .title-block { display: flex; align-items: baseline; gap: 14px; }
+  h1 { margin: 0; font-size: 13px; font-weight: 600; letter-spacing: 0.22em; text-transform: uppercase; }
+  .model-no {
+    font: 11px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+    color: var(--muted); letter-spacing: 0.08em;
+  }
+  .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  button, select {
+    appearance: none; -webkit-appearance: none;
+    background: transparent; color: var(--ink);
+    border: 1px solid var(--hairline); border-radius: 3px;
+    padding: 5px 11px; font: 11px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace;
+    letter-spacing: 0.04em; cursor: pointer;
+    transition: border-color 0.2s, background 0.2s, color 0.2s;
+  }
+  button:hover, select:hover { border-color: var(--ink); }
+  button.primary {
+    background: var(--accent); border-color: var(--accent); color: #f9f6f0; font-weight: 600;
+  }
+  button.mic-on {
+    background: #2e6b62; border-color: #2e6b62; color: #f7f4ec; font-weight: 600;
+  }
+
+  #stageWrap {
+    flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center;
+    padding: 18px; position: relative;
+  }
+  .bezel {
+    position: relative;
+    padding: 14px;
+    background: linear-gradient(145deg, #d8cdb8, #c4b598);
+    border-radius: 6px;
+    box-shadow:
+      0 22px 48px rgba(24, 21, 16, 0.18),
+      inset 0 1px 0 rgba(255, 252, 244, 0.65),
+      inset 0 -1px 2px rgba(60, 48, 28, 0.25);
+    border: 1px solid rgba(120, 96, 54, 0.45);
+  }
+  canvas {
+    display: block;
+    width: min(64vh, 76vw, 560px);
+    height: min(64vh, 76vw, 560px);
+    background: var(--plate);
+    border-radius: 2px;
+    box-shadow: inset 0 0 0 1px rgba(212, 180, 120, 0.22);
+    cursor: crosshair; touch-action: none;
+  }
+  .readout {
+    position: absolute; top: 14px; right: 24px;
+    font: 10.5px/1.65 ui-monospace, SFMono-Regular, Menlo, monospace;
+    color: var(--muted); text-align: right; pointer-events: none;
+    letter-spacing: 0.05em;
+  }
+  .readout b { color: var(--ink); font-weight: 600; }
+  .q-bar-wrap {
+    width: 92px; height: 4px; background: var(--hairline);
+    border-radius: 2px; margin-left: auto; margin-top: 3px; overflow: hidden;
+  }
+  .q-bar { height: 100%; width: 0%; background: var(--accent); transition: width 0.08s linear; }
+
+  .whisper {
+    position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%);
+    font: 10.5px/1.35 ui-monospace, SFMono-Regular, Menlo, monospace;
+    color: var(--muted); letter-spacing: 0.04em;
+    padding: 4px 12px; border: 1px solid var(--hairline); border-radius: 2px;
+    background: var(--bg); pointer-events: none; transition: opacity 0.5s;
+    white-space: nowrap;
+  }
+
+  footer {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 14px; padding: 11px 24px; border-top: 1px solid var(--hairline);
+    background: var(--surface);
+  }
+  .dials { display: flex; flex-wrap: wrap; align-items: center; gap: 20px; }
+  .dial {
+    display: flex; flex-direction: column; gap: 3px;
+    font: 10px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+    text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted);
+  }
+  .dial-top { display: flex; justify-content: space-between; gap: 10px; }
+  .dial-val { color: var(--ink); font-weight: 600; }
+  input[type=range] { width: 120px; height: 22px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+  #freqSlider { width: 170px; }
+  .caption {
+    font: 10px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
+    color: var(--muted); max-width: 340px; text-align: right;
+  }
+  @media (max-width: 720px) {
+    header, footer { padding: 10px 14px; }
+    .model-no, .caption { display: none; }
+    .readout { top: 6px; right: 12px; font-size: 9.5px; }
+    .whisper { font-size: 9.5px; white-space: normal; text-align: center; max-width: 90%; }
+    #freqSlider { width: 135px; }
+    input[type=range] { width: 92px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="title-block">
+    <h1>Chladni</h1>
+    <span class="model-no">SI-05 · ACOUSTIC SAND-PLATE APPARATUS (1787)</span>
+  </div>
+  <div class="bar">
+    <button id="bowBtn" class="primary">Bow Plate</button>
+    <button id="scatterBtn">Scatter</button>
+    <select id="presetSel" aria-label="Resonant mode preset">
+      <option value="224">224 Hz · (1, 3) + Simple Cross</option>
+      <option value="312">312 Hz · (2, 4) − Four-Fold Knot</option>
+      <option value="388" selected>388 Hz · (3, 5) + Star Lattice</option>
+      <option value="476">476 Hz · (2, 6) + Diatom Oval</option>
+      <option value="582">582 Hz · (4, 6) + Woven Grid</option>
+      <option value="694">694 Hz · (3, 7) − Cathedral Filigree</option>
+      <option value="836">836 Hz · (5, 8) − Labyrinth</option>
+    </select>
+    <button id="micBtn" title="Drive the plate with live room audio or Pendula (explicit permission)">Mic Input</button>
+    <button id="muteBtn">Sound On</button>
+  </div>
+</header>
+
+<div id="stageWrap">
+  <div class="bezel">
+    <canvas id="plate" width="560" height="560"></canvas>
+  </div>
+  <div class="readout">
+    <div>FREQ <b id="freqReadout">388 Hz</b></div>
+    <div>MODE <b id="modeReadout">(3, 5) +</b></div>
+    <div>RESONANCE <b id="resReadout">98%</b></div>
+    <div class="q-bar-wrap"><div class="q-bar" id="qBar"></div></div>
+  </div>
+  <div class="whisper" id="whisper">Press Bow Plate or Space · Sweep Frequency to watch modes dissolve &amp; crystallize · Drag to brush sand</div>
+</div>
+
+<footer>
+  <div class="dials">
+    <label class="dial">
+      <span class="dial-top"><span>Frequency</span><span class="dial-val" id="freqVal">388 Hz</span></span>
+      <input id="freqSlider" type="range" min="180" max="920" step="1" value="388">
+    </label>
+    <label class="dial">
+      <span class="dial-top"><span>Bow Drive</span><span class="dial-val" id="driveVal">0.90</span></span>
+      <input id="driveSlider" type="range" min="0.20" max="1.60" step="0.05" value="0.90">
+    </label>
+    <label class="dial">
+      <span class="dial-top"><span>Grain Size</span><span class="dial-val" id="grainVal">Fine</span></span>
+      <input id="grainSlider" type="range" min="0.6" max="1.6" step="0.1" value="1.0">
+    </label>
+  </div>
+  <div class="caption">Separable Chladni-figure basis with illustrative eigenfrequencies; real plates follow Kirchhoff–Love biharmonic modes.</div>
+</footer>
+
+<script>
+const canvas = document.getElementById("plate");
+const ctx = canvas.getContext("2d");
+const bowBtn = document.getElementById("bowBtn");
+const scatterBtn = document.getElementById("scatterBtn");
+const presetSel = document.getElementById("presetSel");
+const micBtn = document.getElementById("micBtn");
+const muteBtn = document.getElementById("muteBtn");
+const freqSlider = document.getElementById("freqSlider");
+const driveSlider = document.getElementById("driveSlider");
+const grainSlider = document.getElementById("grainSlider");
+const whisperEl = document.getElementById("whisper");
+const freqReadout = document.getElementById("freqReadout");
+const modeReadout = document.getElementById("modeReadout");
+const resReadout = document.getElementById("resReadout");
+const qBar = document.getElementById("qBar");
+
+// Resonant eigenmode catalogue: (m, n, sign, f0 Hz, Q bandwidth)
+// Ordered cleanly across 180–920 Hz following square-plate Chladni's Law scaling f ∝ (m² + n²)
+const MODES = [
+  { m: 1, n: 3, s:  1, f0: 224, bw: 18 },
+  { m: 2, n: 3, s: -1, f0: 266, bw: 18 },
+  { m: 2, n: 4, s: -1, f0: 312, bw: 19 },
+  { m: 1, n: 5, s:  1, f0: 350, bw: 19 },
+  { m: 3, n: 5, s:  1, f0: 388, bw: 20 },
+  { m: 2, n: 6, s:  1, f0: 476, bw: 22 },
+  { m: 3, n: 6, s: -1, f0: 528, bw: 22 },
+  { m: 4, n: 6, s:  1, f0: 582, bw: 23 },
+  { m: 4, n: 7, s:  1, f0: 638, bw: 24 },
+  { m: 3, n: 7, s: -1, f0: 694, bw: 24 },
+  { m: 5, n: 7, s:  1, f0: 760, bw: 26 },
+  { m: 5, n: 8, s: -1, f0: 836, bw: 28 },
+  { m: 6, n: 8, s:  1, f0: 896, bw: 28 }
+];
+
+const N_GRAINS = 14000;
+const W = canvas.width, H = canvas.height;
+const gx = new Float32Array(N_GRAINS);
+const gy = new Float32Array(N_GRAINS);
+const gvx = new Float32Array(N_GRAINS);
+const gvy = new Float32Array(N_GRAINS);
+
+let bowing = false;
+let micActive = false;
+let micPending = false;
+let muted = false;
+let micFreq = 388, micRms = 0;
+
+// Audio synthesis (bowed brass plate) & optional live microphone analyser
+let audioCtx = null, osc1 = null, osc2 = null, noiseSrc = null, masterGain = null, bowFilter = null;
+let micStream = null, micSourceNode = null, micAnalyser = null, micTimeBuf = null, micFreqBuf = null;
+
+// Cached 192x192 amplitude + central-difference gradient grid (zero per-grain trig calls!)
+const GRID = 192;
+const gridAmp = new Float32Array(GRID * GRID);
+const gridGx = new Float32Array(GRID * GRID);
+const gridGy = new Float32Array(GRID * GRID);
+let cachedFreqKey = -9999;
+
+function rebuildFieldGrid(f, mix) {
+  const key = Math.round(f * 2);
+  if (key === cachedFreqKey) return;
+  cachedFreqKey = key;
+  for (let j = 0; j < GRID; j++) {
+    const y = (j + 0.5) / GRID;
+    const row = j * GRID;
+    for (let i = 0; i < GRID; i++) {
+      const x = (i + 0.5) / GRID;
+      gridAmp[row + i] = Math.abs(plateAmplitude(x, y, mix));
+    }
+  }
+  const inv2h = GRID * 0.5;
+  for (let j = 0; j < GRID; j++) {
+    const jm = j > 0 ? j - 1 : 0;
+    const jp = j < GRID - 1 ? j + 1 : GRID - 1;
+    const row = j * GRID;
+    for (let i = 0; i < GRID; i++) {
+      const im = i > 0 ? i - 1 : 0;
+      const ip = i < GRID - 1 ? i + 1 : GRID - 1;
+      gridGx[row + i] = (gridAmp[row + ip] - gridAmp[row + im]) * inv2h;
+      gridGy[row + i] = (gridAmp[jp * GRID + i] - gridAmp[jm * GRID + i]) * inv2h;
+    }
+  }
+}
+
+function scatter() {
+  for (let i = 0; i < N_GRAINS; i++) {
+    gx[i] = 0.02 + Math.random() * 0.96;
+    gy[i] = 0.02 + Math.random() * 0.96;
+    gvx[i] = 0;
+    gvy[i] = 0;
+  }
+}
+scatter();
+
+// Compute Lorentzian resonance weights for top-2 active modes near frequency f
+function activeModesForFreq(f) {
+  let best = null, second = null;
+  let wBest = 0, wSecond = 0;
+  for (let i = 0; i < MODES.length; i++) {
+    const md = MODES[i];
+    const df = (f - md.f0) / md.bw;
+    const resp = 1 / (1 + df * df);
+    if (resp > wBest) {
+      second = best; wSecond = wBest;
+      best = md; wBest = resp;
+    } else if (resp > wSecond) {
+      second = md; wSecond = resp;
+    }
+  }
+  const total = wBest + wSecond;
+  const normA = total > 0 ? wBest / total : 1;
+  const normB = total > 0 ? wSecond / total : 0;
+  return { best, second, wBest, normA, normB };
+}
+
+function modeField(x, y, md) {
+  const PI = Math.PI;
+  return Math.cos(md.m * PI * x) * Math.cos(md.n * PI * y)
+       + md.s * Math.cos(md.n * PI * x) * Math.cos(md.m * PI * y);
+}
+
+function plateAmplitude(x, y, mix) {
+  let v = mix.normA * modeField(x, y, mix.best);
+  if (mix.second && mix.normB > 0.05) {
+    v += mix.normB * modeField(x, y, mix.second);
+  }
+  // Center brass mount clamp damps amplitude right at (0.5, 0.5)
+  const dx = x - 0.5, dy = y - 0.5;
+  const r2 = dx * dx + dy * dy;
+  if (r2 < 0.0025) v *= (r2 / 0.0025);
+  return v;
+}
+
+function ensureAudio() {
+  if (!audioCtx) {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  }
+  if (audioCtx.state === "suspended") audioCtx.resume();
+}
+
+function startBowAudio(freq, resonance) {
+  if (muted || micActive) return;
+  ensureAudio();
+  if (osc1) return;
+  const now = audioCtx.currentTime;
+  osc1 = audioCtx.createOscillator();
+  osc2 = audioCtx.createOscillator();
+  bowFilter = audioCtx.createBiquadFilter();
+  masterGain = audioCtx.createGain();
+
+  osc1.type = "sine";
+  osc2.type = "triangle";
+  osc1.frequency.setValueAtTime(freq, now);
+  osc2.frequency.setValueAtTime(freq * 2.756, now);
+
+  const g2 = audioCtx.createGain();
+  g2.gain.value = 0.14;
+
+  // Subtle rosined-bow filtered noise texture
+  const nLen = audioCtx.sampleRate * 1.5;
+  const nBuf = audioCtx.createBuffer(1, nLen, audioCtx.sampleRate);
+  const nd = nBuf.getChannelData(0);
+  for (let i = 0; i < nLen; i++) nd[i] = (Math.random() * 2 - 1) * 0.25;
+  noiseSrc = audioCtx.createBufferSource();
+  noiseSrc.buffer = nBuf;
+  noiseSrc.loop = true;
+  const nBp = audioCtx.createBiquadFilter();
+  nBp.type = "bandpass"; nBp.frequency.value = freq * 2; nBp.Q.value = 6;
+  const ng = audioCtx.createGain(); ng.gain.value = 0.04;
+
+  bowFilter.type = "lowpass";
+  bowFilter.frequency.value = 800 + resonance * 1200;
+
+  masterGain.gain.setValueAtTime(0.0001, now);
+  masterGain.gain.linearRampToValueAtTime(0.03 + resonance * 0.055, now + 0.14);
+
+  osc1.connect(bowFilter);
+  osc2.connect(g2); g2.connect(bowFilter);
+  noiseSrc.connect(nBp); nBp.connect(ng); ng.connect(bowFilter);
+  bowFilter.connect(masterGain);
+  masterGain.connect(audioCtx.destination);
+
+  osc1.start(now); osc2.start(now); noiseSrc.start(now);
+}
+
+function updateBowAudio(freq, resonance) {
+  if (!osc1 || !audioCtx) return;
+  const now = audioCtx.currentTime;
+  osc1.frequency.setTargetAtTime(freq, now, 0.035);
+  osc2.frequency.setTargetAtTime(freq * 2.756, now, 0.035);
+  bowFilter.frequency.setTargetAtTime(750 + resonance * 1400, now, 0.05);
+  masterGain.gain.setTargetAtTime(0.025 + resonance * 0.06, now, 0.05);
+}
+
+function stopBowAudio() {
+  if (!osc1 || !audioCtx) return;
+  const now = audioCtx.currentTime;
+  const o1 = osc1, o2 = osc2, ns = noiseSrc, mg = masterGain;
+  osc1 = null; osc2 = null; noiseSrc = null; masterGain = null; bowFilter = null;
+  mg.gain.setTargetAtTime(0.0001, now, 0.04);
+  setTimeout(() => {
+    try { o1.stop(); o2.stop(); ns.stop(); } catch (e) {}
+  }, 220);
+}
+
+function cleanupMic() {
+  micActive = false;
+  micPending = false;
+  micRms = 0;
+  micBtn.classList.remove("mic-on");
+  micBtn.textContent = "Mic Input";
+  if (micSourceNode) {
+    try { micSourceNode.disconnect(); } catch (e) {}
+    micSourceNode = null;
+  }
+  if (micStream) {
+    micStream.getTracks().forEach(t => { try { t.stop(); } catch (e) {} });
+    micStream = null;
+  }
+  micAnalyser = null;
+}
+
+async function toggleMic() {
+  if (micPending) return;
+  if (micActive) {
+    cleanupMic();
+    return;
+  }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    whisperEl.style.opacity = "1";
+    whisperEl.textContent = "Microphone API unavailable in this browser context (requires HTTPS or localhost)";
+    return;
+  }
+  micPending = true;
+  micBtn.textContent = "Requesting…";
+  try {
+    ensureAudio();
+    stopBowAudio();
+    bowing = false;
+    bowBtn.textContent = "Bow Plate";
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false } });
+    micStream = stream;
+    stream.getTracks().forEach(t => { t.onended = () => cleanupMic(); });
+    micSourceNode = audioCtx.createMediaStreamSource(stream);
+    micAnalyser = audioCtx.createAnalyser();
+    micAnalyser.fftSize = 2048;
+    micSourceNode.connect(micAnalyser);
+    micTimeBuf = new Float32Array(micAnalyser.fftSize);
+    micFreqBuf = new Float32Array(micAnalyser.frequencyBinCount);
+    micActive = true;
+    micPending = false;
+    micBtn.classList.add("mic-on");
+    micBtn.textContent = "Mic Live";
+    whisperEl.style.opacity = "0";
+  } catch (err) {
+    cleanupMic();
+    whisperEl.style.opacity = "1";
+    whisperEl.textContent = "Microphone permission declined — internal Bow Plate remains available";
+  }
+}
+
+function sampleMic() {
+  if (!micActive || !micAnalyser || !audioCtx) return;
+  micAnalyser.getFloatTimeDomainData(micTimeBuf);
+  let sumSq = 0;
+  for (let i = 0; i < micTimeBuf.length; i++) sumSq += micTimeBuf[i] * micTimeBuf[i];
+  micRms = Math.sqrt(sumSq / micTimeBuf.length);
+
+  if (micRms > 0.012) {
+    micAnalyser.getFloatFrequencyData(micFreqBuf);
+    const binHz = audioCtx.sampleRate / micAnalyser.fftSize;
+    const minBin = Math.max(2, Math.floor(160 / binHz));
+    const maxBin = Math.min(micFreqBuf.length - 2, Math.ceil(960 / binHz));
+    let bestBin = minBin, bestDb = -Infinity;
+    for (let b = minBin; b <= maxBin; b++) {
+      if (micFreqBuf[b] > bestDb) { bestDb = micFreqBuf[b]; bestBin = b; }
+    }
+    // Parabolic interpolation around peak bin for sub-bin frequency resolution
+    const yL = micFreqBuf[bestBin - 1], yC = micFreqBuf[bestBin], yR = micFreqBuf[bestBin + 1];
+    const denom = (yL - 2 * yC + yR);
+    const delta = Math.abs(denom) > 1e-6 ? Math.max(-0.5, Math.min(0.5, 0.5 * (yL - yR) / denom)) : 0;
+    if (bestDb > -65) {
+      const targetF = Math.max(180, Math.min(920, (bestBin + delta) * binHz));
+      micFreq = micFreq * 0.76 + targetF * 0.24;
+      freqSlider.value = Math.round(micFreq);
+    }
+  }
+}
+
+function syncUI(f, mix) {
+  document.getElementById("freqVal").textContent = `${Math.round(f)} Hz`;
+  document.getElementById("driveVal").textContent = parseFloat(driveSlider.value).toFixed(2);
+  const gs = parseFloat(grainSlider.value);
+  document.getElementById("grainVal").textContent = gs < 0.85 ? "Fine" : (gs > 1.25 ? "Coarse" : "Medium");
+  freqReadout.textContent = `${Math.round(f)} Hz`;
+  const md = mix.best;
+  modeReadout.textContent = `(${md.m}, ${md.n}) ${md.s > 0 ? "+" : "−"}`;
+  const resPct = Math.round(mix.wBest * 100);
+  resReadout.textContent = `${resPct}%`;
+  qBar.style.width = `${resPct}%`;
+}
+
+bowBtn.addEventListener("click", () => {
+  whisperEl.style.opacity = "0";
+  if (micActive) toggleMic();
+  bowing = !bowing;
+  bowBtn.textContent = bowing ? "Stop Bow" : "Bow Plate";
+  const f = parseFloat(freqSlider.value);
+  const mix = activeModesForFreq(f);
+  if (bowing) startBowAudio(f, mix.wBest); else stopBowAudio();
+});
+
+scatterBtn.addEventListener("click", scatter);
+micBtn.addEventListener("click", toggleMic);
+muteBtn.addEventListener("click", () => {
+  muted = !muted;
+  muteBtn.textContent = muted ? "Sound Off" : "Sound On";
+  if (muted) stopBowAudio();
+  else if (bowing) {
+    const f = parseFloat(freqSlider.value);
+    startBowAudio(f, activeModesForFreq(f).wBest);
+  }
+});
+presetSel.addEventListener("change", () => {
+  whisperEl.style.opacity = "0";
+  freqSlider.value = presetSel.value;
+  if (!bowing && !micActive) {
+    bowing = true;
+    bowBtn.textContent = "Stop Bow";
+    const f = parseFloat(freqSlider.value);
+    startBowAudio(f, activeModesForFreq(f).wBest);
+  }
+});
+
+window.addEventListener("keydown", ev => {
+  if (ev.repeat) return;
+  const tag = ev.target && ev.target.tagName;
+  if (tag === "SELECT" || tag === "INPUT" || tag === "BUTTON") return;
+  if (ev.code === "Space") {
+    ev.preventDefault();
+    bowBtn.click();
+  }
+});
+
+// Brush / disturb sand grains with pointer
+let pointerDown = false;
+function brushSand(ev) {
+  const r = canvas.getBoundingClientRect();
+  const px = (ev.clientX - r.left) / r.width;
+  const py = (ev.clientY - r.top) / r.height;
+  for (let i = 0; i < N_GRAINS; i++) {
+    const dx = gx[i] - px, dy = gy[i] - py;
+    const d2 = dx * dx + dy * dy;
+    if (d2 < 0.0045) {
+      const push = 0.018 * (1 - d2 / 0.0045);
+      gvx[i] += (Math.random() - 0.5) * 0.025 + dx * push * 4;
+      gvy[i] += (Math.random() - 0.5) * 0.025 + dy * push * 4;
+    }
+  }
+}
+canvas.addEventListener("pointerdown", ev => { pointerDown = true; whisperEl.style.opacity = "0"; brushSand(ev); });
+window.addEventListener("pointerup", () => { pointerDown = false; });
+window.addEventListener("pointercancel", () => { pointerDown = false; });
+canvas.addEventListener("pointermove", ev => { if (pointerDown) brushSand(ev); });
+
+const img = ctx.createImageData(W, H);
+const buf = img.data;
+
+function frame() {
+  if (micActive) sampleMic();
+  const f = micActive ? micFreq : parseFloat(freqSlider.value);
+  const mix = activeModesForFreq(f);
+  syncUI(f, mix);
+
+  const userDrive = parseFloat(driveSlider.value);
+  const grainScale = parseFloat(grainSlider.value);
+  const active = bowing || (micActive && micRms > 0.014);
+  const effectiveDrive = micActive
+    ? Math.min(1.6, micRms * 12.0) * userDrive
+    : (bowing ? userDrive * (0.35 + 0.65 * mix.wBest) : 0);
+
+  if (bowing && !muted) updateBowAudio(f, mix.wBest);
+  if (active) rebuildFieldGrid(f, mix);
+
+  // Granular physics: O(1) cached grid lookup (zero per-grain trig calls!)
+  const jitterScale = 0.0072 * effectiveDrive / Math.sqrt(grainScale);
+  const driftScale = 0.0014 * effectiveDrive;
+
+  for (let i = 0; i < N_GRAINS; i++) {
+    let x = gx[i], y = gy[i], vx = gvx[i], vy = gvy[i];
+    if (active) {
+      const gi = Math.min(GRID - 1, (x * GRID) | 0);
+      const gj = Math.min(GRID - 1, (y * GRID) | 0);
+      const gIdx = gj * GRID + gi;
+      const a0 = gridAmp[gIdx];
+      if (a0 > 0.022) {
+        const hop = jitterScale * a0;
+        vx = vx * 0.55 - gridGx[gIdx] * driftScale * 0.08 + (Math.random() - 0.5) * 2 * hop;
+        vy = vy * 0.55 - gridGy[gIdx] * driftScale * 0.08 + (Math.random() - 0.5) * 2 * hop;
+      } else {
+        vx *= 0.25;
+        vy *= 0.25;
+      }
+    } else {
+      vx *= 0.65;
+      vy *= 0.65;
+    }
+
+    x += vx; y += vy;
+    if (x < 0.006) { x = 0.006 + Math.random() * 0.004; vx = -vx * 0.3; }
+    else if (x > 0.994) { x = 0.994 - Math.random() * 0.004; vx = -vx * 0.3; }
+    if (y < 0.006) { y = 0.006 + Math.random() * 0.004; vy = -vy * 0.3; }
+    else if (y > 0.994) { y = 0.994 - Math.random() * 0.004; vy = -vy * 0.3; }
+
+    gx[i] = x; gy[i] = y; gvx[i] = vx; gvy[i] = vy;
+  }
+
+  // Render matte obsidian plate (#141311) with warm ivory quartz accumulation
+  for (let p = 0; p < buf.length; p += 4) {
+    buf[p] = 20; buf[p + 1] = 19; buf[p + 2] = 17; buf[p + 3] = 255;
+  }
+  const bright = grainScale > 1.2 ? 128 : 96;
+  for (let i = 0; i < N_GRAINS; i++) {
+    const ix = (gx[i] * W) | 0;
+    const iy = (gy[i] * H) | 0;
+    const idx = (iy * W + ix) * 4;
+    buf[idx]     = Math.min(244, buf[idx] + bright);
+    buf[idx + 1] = Math.min(238, buf[idx + 1] + Math.round(bright * 0.96));
+    buf[idx + 2] = Math.min(224, buf[idx + 2] + Math.round(bright * 0.86));
+  }
+  ctx.putImageData(img, 0, 0);
+
+  // Subtle engraved millimeter ticks along plate edges & brass center clamping bolt
+  ctx.strokeStyle = "rgba(207, 165, 91, 0.22)";
+  ctx.lineWidth = 1;
+  for (let k = 1; k < 10; k++) {
+    const pos = (k / 10) * W;
+    const tLen = k === 5 ? 8 : 4;
+    ctx.beginPath(); ctx.moveTo(pos, 0); ctx.lineTo(pos, tLen); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(pos, H); ctx.lineTo(pos, H - tLen); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, pos); ctx.lineTo(tLen, pos); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(W, pos); ctx.lineTo(W - tLen, pos); ctx.stroke();
+  }
+  // Center brass clamp bolt
+  ctx.beginPath();
+  ctx.arc(W / 2, H / 2, 6, 0, Math.PI * 2);
+  ctx.fillStyle = "#a67c37";
+  ctx.fill();
+  ctx.strokeStyle = "#2c2416";
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+
+  requestAnimationFrame(frame);
+}
+
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
