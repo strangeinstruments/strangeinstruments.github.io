@@ -1,0 +1,21 @@
+# Strange Instruments
+
+> An independent open-source laboratory for experimental software, acoustic apparatus, historical paper computation, and computational curiosities. All instruments are MIT licensed, zero-tracker, and offline-capable.
+
+- Exhibition: https://strangeinstruments.github.io/
+- GitHub Organization: https://github.com/strangeinstruments
+- Patronage (Ko-fi): https://ko-fi.com/brack6
+
+## Browser Instruments (Zero-Install, Single-File HTML, Offline-Capable)
+
+- [Kintsugi (SI-08)](https://strangeinstruments.github.io/kintsugi/): Porcelain fracture and golden joinery studio with 4 ceramic glazes, directional raking light, modal stoneware acoustics, and archival Specimen PNG export. Source: https://github.com/strangeinstruments/kintsugi
+- [Volvelle (SI-07)](https://strangeinstruments.github.io/volvelle/): Renaissance paper-wheel computer (Llull 1305, Camillo, Apian 1540 Lunar Almanac with brass phase aperture, editable vocabulary) + A4 vector Print Kit SVG exporter. Source: https://github.com/strangeinstruments/volvelle
+- [Portolan (SI-06)](https://strangeinstruments.github.io/portolan/): Personal cartography & historical nautical chart engraver (deterministic Generator P1 from any name/date/poem, 3 historical styles, 3300x2250 px print PNG). Source: https://github.com/strangeinstruments/portolan
+- [Chladni (SI-05)](https://strangeinstruments.github.io/chladni/): Ernst Chladni's 1787 acoustic sand-plate apparatus (14,000 grains, Web Audio modal synthesis, optional live microphone excitation). Source: https://github.com/strangeinstruments/chladni
+- [Pendula (SI-04)](https://strangeinstruments.github.io/pendula/): Coupled 12-pendulum Huygens harp & microtonal harmonium across 5 tuning systems. Source: https://github.com/strangeinstruments/pendula
+
+## Developer & Agent CLI Instruments
+
+- [Stratum (SI-03)](https://github.com/strangeinstruments/stratum): Geological & acoustic stratigraphy of any Git repository + temporal coupling radar (live demos: [Flask](https://strangeinstruments.github.io/stratum/flask-stratum.html), [ripgrep](https://strangeinstruments.github.io/stratum/ripgrep-stratum.html)).
+- [Afterimage (SI-02)](https://github.com/strangeinstruments/afterimage): Single-file, zero-dependency Python CLI capturing before/after filesystem & environment effect receipts (terminal, JSON, SVG) with automatic credential redaction — designed for developers, installers, and autonomous coding agents.
+- [Elsewhere (SI-01)](https://github.com/strangeinstruments/elsewhere): Rootless bubblewrap OverlayFS desktop configuration branching on Linux.

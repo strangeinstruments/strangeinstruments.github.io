@@ -1,0 +1,802 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kintsugi — Strange Instruments (SI-08)</title>
+<meta name="description" content="Kintsugi (SI-08): An offline stoneware fracture and golden joinery studio. Strike hand-thrown stoneware, trace seams in urushi and 24k gold, and export a museum specimen plate.">
+<meta property="og:title" content="Kintsugi — Stoneware Fracture &amp; Golden Joinery Studio">
+<meta property="og:description" content="Break hand-thrown stoneware and mend each fracture by hand with urushi lacquer and 24k gold dust. Single-file offline instrument by Strange Instruments.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://strangeinstruments.github.io/kintsugi/">
+<meta property="og:image" content="https://strangeinstruments.github.io/assets/kintsugi-preview.svg">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  :root {
+    --bg: #ece5d8; --surface: #e3dac9; --ink: #211d18; --muted: #6c6358;
+    --hairline: rgba(33, 29, 24, 0.14); --gold: #c89c3d; --vermilion: #a63d2b;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; background: var(--bg); color: var(--ink); overflow: hidden; }
+  body {
+    display: flex; flex-direction: column;
+    font-family: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  header {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 10px; padding: 11px 22px; border-bottom: 1px solid var(--hairline);
+    background: rgba(236, 229, 216, 0.92);
+  }
+  .title-block { display: flex; align-items: baseline; gap: 12px; }
+  h1 { margin: 0; font-size: 14px; font-weight: 700; letter-spacing: 0.24em; text-transform: uppercase; }
+  .sub { font: 10.5px/1 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--muted); letter-spacing: 0.06em; }
+  .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+  button, select {
+    background: transparent; color: var(--ink); border: 1px solid var(--hairline);
+    border-radius: 3px; padding: 5px 9px;
+    font: 11px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace; cursor: pointer;
+    transition: border-color 140ms ease, background 140ms ease;
+  }
+  button:hover, select:hover { border-color: var(--ink); }
+  button.active { background: rgba(33, 29, 24, 0.10); border-color: var(--ink); font-weight: 600; }
+  button.primary { background: var(--ink); border-color: var(--ink); color: #f4efe4; font-weight: 600; }
+  button.primary:hover { background: #363029; }
+
+  #stage {
+    flex: 1; min-height: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 10px; padding: 12px; position: relative;
+  }
+  canvas {
+    width: min(70vh, 88vw, 600px); height: min(70vh, 88vw, 600px);
+    display: block; touch-action: none; cursor: crosshair;
+  }
+  .prompt {
+    font: 11px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace;
+    color: var(--muted); letter-spacing: 0.04em; text-align: center; max-width: 640px;
+  }
+  .prompt em { color: var(--ink); font-style: normal; }
+  footer {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 10px; padding: 9px 22px; border-top: 1px solid var(--hairline); background: var(--surface);
+    font: 10.5px/1.3 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--muted);
+  }
+  footer a { color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--hairline); }
+  footer a:hover { border-bottom-color: var(--ink); }
+  @media (max-width: 640px) {
+    header { padding: 9px 14px; }
+    .sub { display: none; }
+    footer { padding: 8px 14px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="title-block">
+    <h1>Kintsugi</h1>
+    <span class="sub">SI-08 · STONEWARE FRACTURE &amp; GOLDEN JOINERY</span>
+  </div>
+  <div class="bar">
+    <select id="glazeSel" aria-label="Ceramic glaze">
+      <option value="raku">Glaze: Raku Charcoal</option>
+      <option value="celadon">Glaze: Celadon Jade</option>
+      <option value="shino">Glaze: Shino Ivory</option>
+      <option value="tenmoku">Glaze: Tenmoku Iron</option>
+    </select>
+    <select id="metalSel" aria-label="Joinery finish">
+      <option value="gold">Joinery: 24k Gold (Kin)</option>
+      <option value="silver">Joinery: Silver (Gin)</option>
+      <option value="urushi">Joinery: Vermilion Urushi</option>
+    </select>
+    <select id="toolSel" aria-label="Interaction mode">
+      <option value="auto">Tool: Auto (Tap / Trace)</option>
+      <option value="strike">Tool: Strike Only</option>
+      <option value="mend">Tool: Mend Only</option>
+    </select>
+    <button id="muteBtn" aria-pressed="false" title="Toggle acoustic sound">Sound: On</button>
+    <button id="newBtn" class="primary">Fresh Firing</button>
+    <button id="exportBtn">Specimen PNG</button>
+  </div>
+</header>
+
+<div id="stage">
+  <canvas id="vessel" width="720" height="720" role="img" aria-label="Interactive stoneware vessel canvas: click or tap to strike a fracture, then trace seams to mend with urushi and metallic powder"></canvas>
+  <div class="prompt" id="prompt">Tap the ceramic vessel to strike a fracture — then slowly trace the dark seams to bind them in urushi and gold.</div>
+</div>
+
+<footer>
+  <span id="repairStats">Kiln intact · 0 fractures</span>
+  <span><a href="https://strangeinstruments.github.io/" target="_blank" rel="noopener">Strange Instruments</a> · MIT · Offline contemplative craft</span>
+</footer>
+
+<script>
+const canvas = document.getElementById("vessel");
+const ctx = canvas.getContext("2d");
+const glazeSel = document.getElementById("glazeSel");
+const metalSel = document.getElementById("metalSel");
+const toolSel = document.getElementById("toolSel");
+const muteBtn = document.getElementById("muteBtn");
+const promptEl = document.getElementById("prompt");
+const statsEl = document.getElementById("repairStats");
+
+const W = canvas.width, H = canvas.height, CX = W / 2, CY = H / 2, R = 282;
+
+// Mulberry32 deterministic PRNG so each kiln firing has individual asymmetry & glaze marks
+function mulberry32(a) {
+  return function() {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+const GLAZES = {
+  raku: {
+    name: "Raku Charcoal",
+    base: "#272523", mid: "#211f1d", rim: "#171513", blush: "rgba(138,78,48,0.13)",
+    highlight: "rgba(255,246,232,0.09)", crack: "#0d0c0b", lip: "rgba(255,248,236,0.12)",
+    speckle: "rgba(180,152,122,0.12)", pit: "rgba(10,9,8,0.32)", craze: null,
+    pitch: 540, decay: 0.42
+  },
+  celadon: {
+    name: "Celadon Jade",
+    base: "#8fa69a", mid: "#7e958a", rim: "#5f756a", blush: "rgba(218,234,224,0.16)",
+    highlight: "rgba(255,255,248,0.22)", crack: "#29332e", lip: "rgba(235,245,238,0.24)",
+    speckle: "rgba(60,78,68,0.09)", pit: "rgba(42,56,48,0.14)", craze: "rgba(44,62,54,0.12)",
+    pitch: 840, decay: 0.72
+  },
+  shino: {
+    name: "Shino Ivory",
+    base: "#e8e0cf", mid: "#dfd5c0", rim: "#c4b396", blush: "rgba(196,118,68,0.18)",
+    highlight: "rgba(255,255,252,0.36)", crack: "#3e352c", lip: "rgba(255,252,245,0.35)",
+    speckle: "rgba(116,74,44,0.22)", pit: "rgba(92,66,46,0.18)", craze: "rgba(128,106,84,0.13)",
+    pitch: 660, decay: 0.50
+  },
+  tenmoku: {
+    name: "Tenmoku Iron",
+    base: "#33221a", mid: "#281913", rim: "#1a0f0a", blush: "rgba(186,118,58,0.16)",
+    highlight: "rgba(246,204,152,0.16)", crack: "#0d0704", lip: "rgba(235,184,126,0.18)",
+    speckle: "rgba(196,136,78,0.20)", pit: "rgba(12,6,4,0.34)", craze: null,
+    pitch: 730, decay: 0.60
+  }
+};
+
+const METALS = {
+  gold:   { name: "24k Gold (Kin)",     urushi: "#4b1f16", base: "#b48422", bright: "#f4d67c", glint: "#fff6cc" },
+  silver: { name: "Silver (Gin)",       urushi: "#3f221c", base: "#919aa3", bright: "#e0e6ec", glint: "#ffffff" },
+  urushi: { name: "Vermilion Urushi",   urushi: "#3b1410", base: "#982b1e", bright: "#d95745", glint: "#f6a595" }
+};
+
+let vesselSeed = 0;
+let vesselCode = "";
+let rimHarmonics = [];
+let ceramicLayer = document.createElement("canvas");
+ceramicLayer.width = W;
+ceramicLayer.height = H;
+
+let cracks = []; // { pts: [{x, y, repaired, cured, jitter}], width }
+let strikeCount = 0;
+const MAX_STRIKES = 8;
+let activePointerId = null;
+let lastMendPos = null;
+let soundOn = true;
+let celebrated = false;
+let audioCtx = null;
+let masterGain = null;
+let lastBrushSound = 0;
+let lightDir = { x: -0.62, y: -0.68 }; // normalized directional studio raking light
+let rafPending = false;
+
+function requestRender() {
+  if (rafPending) return;
+  rafPending = true;
+  requestAnimationFrame(() => {
+    rafPending = false;
+    render();
+  });
+}
+
+function initVessel() {
+  vesselSeed = (Math.floor(Math.random() * 0xFFFFFF) ^ (Date.now() & 0xFFFFFF)) >>> 0;
+  vesselCode = vesselSeed.toString(16).toUpperCase().padStart(6, "0").slice(0, 4);
+  const rng = mulberry32(vesselSeed);
+  // Subtle hand-thrown stoneware rim asymmetry (harmonics 2..5)
+  rimHarmonics = [
+    { k: 2, a: (rng() - 0.5) * 5.2, p: rng() * Math.PI * 2 },
+    { k: 3, a: (rng() - 0.5) * 3.8, p: rng() * Math.PI * 2 },
+    { k: 4, a: (rng() - 0.5) * 2.2, p: rng() * Math.PI * 2 },
+    { k: 5, a: (rng() - 0.5) * 1.4, p: rng() * Math.PI * 2 }
+  ];
+  cracks = [];
+  strikeCount = 0;
+  activePointerId = null;
+  lastMendPos = null;
+  celebrated = false;
+  rebuildCeramicLayer();
+  promptEl.textContent = "Tap the ceramic vessel to strike a fracture — then slowly trace the dark seams to bind them in urushi and gold.";
+  render();
+}
+
+function rimRadius(theta, scale = 1) {
+  let r = R;
+  for (const h of rimHarmonics) r += h.a * Math.cos(h.k * theta + h.p);
+  return r * scale;
+}
+
+function traceVesselPath(c, scale = 1, dx = 0, dy = 0) {
+  const steps = 128;
+  c.beginPath();
+  for (let i = 0; i <= steps; i++) {
+    const th = (i / steps) * Math.PI * 2;
+    const rad = rimRadius(th, scale);
+    const x = CX + dx + Math.cos(th) * rad;
+    const y = CY + dy + Math.sin(th) * rad;
+    if (i === 0) c.moveTo(x, y);
+    else c.lineTo(x, y);
+  }
+  c.closePath();
+}
+
+function rebuildCeramicLayer() {
+  const gctx = ceramicLayer.getContext("2d");
+  const gl = GLAZES[glazeSel.value] || GLAZES.raku;
+  const rng = mulberry32(vesselSeed ^ 0x51A7);
+
+  gctx.clearRect(0, 0, W, H);
+
+  // Soft studio shadow under thrown stoneware foot
+  gctx.save();
+  gctx.filter = "blur(14px)";
+  traceVesselPath(gctx, 0.99, 10, 18);
+  gctx.fillStyle = "rgba(30, 24, 16, 0.22)";
+  gctx.fill();
+  gctx.restore();
+
+  // Clip to organic thrown rim
+  gctx.save();
+  traceVesselPath(gctx, 1, 0, 0);
+  gctx.clip();
+
+  // Radial glaze body
+  const grad = gctx.createRadialGradient(CX - 70, CY - 75, 22, CX, CY, R + 12);
+  grad.addColorStop(0, gl.base);
+  grad.addColorStop(0.62, gl.mid);
+  grad.addColorStop(0.92, gl.rim);
+  grad.addColorStop(1, gl.rim);
+  gctx.fillStyle = grad;
+  gctx.fillRect(0, 0, W, H);
+
+  // Kiln blush (asymmetrical flame/ash kiss on one side of the rim)
+  const blushAng = rng() * Math.PI * 2;
+  const bx = CX + Math.cos(blushAng) * R * 0.65;
+  const by = CY + Math.sin(blushAng) * R * 0.65;
+  const bgrad = gctx.createRadialGradient(bx, by, 10, bx, by, R * 0.85);
+  bgrad.addColorStop(0, gl.blush);
+  bgrad.addColorStop(1, "rgba(0,0,0,0)");
+  gctx.fillStyle = bgrad;
+  gctx.fillRect(0, 0, W, H);
+
+  // Subtle potter's wheel concentric throwing rings (rokuro)
+  gctx.lineWidth = 1;
+  for (let rr = 28; rr < R - 10; rr += 7 + rng() * 6) {
+    gctx.beginPath();
+    gctx.arc(CX + (rng() - 0.5) * 2.5, CY + (rng() - 0.5) * 2.5, rr, 0, Math.PI * 2);
+    gctx.strokeStyle = rng() > 0.5 ? gl.highlight : "rgba(0,0,0,0.045)";
+    gctx.globalAlpha = 0.25 + rng() * 0.25;
+    gctx.stroke();
+  }
+  gctx.globalAlpha = 1;
+
+  // Inner tea-plate well contour
+  traceVesselPath(gctx, 0.67, 0, 0);
+  gctx.strokeStyle = gl.highlight;
+  gctx.lineWidth = 2.2;
+  gctx.stroke();
+  traceVesselPath(gctx, 0.662, 1, 1.5);
+  gctx.strokeStyle = "rgba(0,0,0,0.12)";
+  gctx.lineWidth = 1.4;
+  gctx.stroke();
+
+  // Celadon & Shino delicate glaze crazing (kannyu)
+  if (gl.craze) {
+    gctx.strokeStyle = gl.craze;
+    gctx.lineWidth = 0.7;
+    const crazeSeeds = 26;
+    for (let i = 0; i < crazeSeeds; i++) {
+      const a0 = rng() * Math.PI * 2;
+      const d0 = rng() * R * 0.88;
+      let cx = CX + Math.cos(a0) * d0;
+      let cy = CY + Math.sin(a0) * d0;
+      let dir = rng() * Math.PI * 2;
+      gctx.beginPath();
+      gctx.moveTo(cx, cy);
+      for (let s = 0; s < 7; s++) {
+        dir += (rng() - 0.5) * 1.1;
+        cx += Math.cos(dir) * (14 + rng() * 20);
+        cy += Math.sin(dir) * (14 + rng() * 20);
+        gctx.lineTo(cx, cy);
+      }
+      gctx.stroke();
+    }
+  }
+
+  // Tenmoku radial hare's-fur oil streaks
+  if (glazeSel.value === "tenmoku") {
+    gctx.strokeStyle = "rgba(182, 122, 62, 0.14)";
+    gctx.lineWidth = 1.1;
+    for (let i = 0; i < 160; i++) {
+      const a = rng() * Math.PI * 2;
+      const r1 = R * (0.58 + rng() * 0.25);
+      const r2 = r1 + 18 + rng() * 34;
+      gctx.beginPath();
+      gctx.moveTo(CX + Math.cos(a) * r1, CY + Math.sin(a) * r1);
+      gctx.lineTo(CX + Math.cos(a) * r2, CY + Math.sin(a) * r2);
+      gctx.stroke();
+    }
+  }
+
+  // Mineral iron speckles & stoneware pinholes
+  for (let i = 0; i < 420; i++) {
+    const a = rng() * Math.PI * 2;
+    const d = Math.sqrt(rng()) * (R - 6);
+    const sx = CX + Math.cos(a) * d;
+    const sy = CY + Math.sin(a) * d;
+    const sz = 0.6 + rng() * 1.8;
+    gctx.fillStyle = i % 3 === 0 ? gl.pit : gl.speckle;
+    gctx.beginPath();
+    gctx.arc(sx, sy, sz, 0, Math.PI * 2);
+    gctx.fill();
+  }
+
+  gctx.restore();
+
+  // Hand-thrown rim bevel highlight
+  traceVesselPath(gctx, 0.998, 0, 0);
+  gctx.strokeStyle = "rgba(255,250,240,0.22)";
+  gctx.lineWidth = 1.8;
+  gctx.stroke();
+}
+
+function getAudio() {
+  if (!soundOn) return null;
+  try {
+    if (!audioCtx) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      masterGain = audioCtx.createGain();
+      masterGain.gain.value = 1;
+      masterGain.connect(audioCtx.destination);
+    }
+    if (audioCtx.state === "suspended") {
+      audioCtx.resume().catch(() => {});
+    }
+    return audioCtx;
+  } catch (e) { return null; }
+}
+
+// Physically inspired modal stoneware clink:
+// Each strike progressively dampens and lowers the bowl's resonant ring.
+function playCeramicStrike() {
+  const ac = getAudio();
+  if (!ac || !masterGain) return;
+  const gl = GLAZES[glazeSel.value] || GLAZES.raku;
+  const now = ac.currentTime;
+  const crackDamp = Math.max(0.42, 1 - (strikeCount - 1) * 0.11);
+  const basePitch = gl.pitch * (0.94 + Math.random() * 0.12) * (0.84 + 0.16 * crackDamp);
+
+  // Short crisp ceramic impact transient
+  const bufSize = Math.floor(ac.sampleRate * 0.025);
+  const buf = ac.createBuffer(1, bufSize, ac.sampleRate);
+  const ch = buf.getChannelData(0);
+  for (let i = 0; i < bufSize; i++) ch[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufSize * 0.22));
+  const noise = ac.createBufferSource();
+  noise.buffer = buf;
+  const bp = ac.createBiquadFilter();
+  bp.type = "bandpass"; bp.frequency.value = basePitch * 3.2; bp.Q.value = 2.4;
+  const ng = ac.createGain();
+  ng.gain.setValueAtTime(0.16, now);
+  ng.gain.exponentialRampToValueAtTime(0.001, now + 0.025);
+  noise.connect(bp); bp.connect(ng); ng.connect(masterGain);
+  noise.start(now);
+
+  // Circular plate modal overtones (1, 2.32, 3.89, 5.42)
+  [1, 2.32, 3.89, 5.42].forEach((mult, idx) => {
+    const osc = ac.createOscillator();
+    const g = ac.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(basePitch * mult, now);
+    const dur = (gl.decay * crackDamp) / (1 + idx * 0.75);
+    g.gain.setValueAtTime((0.085 / (idx + 1)) * crackDamp, now);
+    g.gain.exponentialRampToValueAtTime(0.0002, now + Math.max(0.06, dur));
+    osc.connect(g); g.connect(masterGain);
+    osc.start(now); osc.stop(now + Math.max(0.07, dur + 0.02));
+  });
+}
+
+// Gentle brush / gold-dust whisper when tracing a seam
+function playBrushWhisper() {
+  const ac = getAudio();
+  if (!ac || !masterGain) return;
+  const t = performance.now();
+  if (t - lastBrushSound < 95) return;
+  lastBrushSound = t;
+  const now = ac.currentTime;
+  const bufSize = Math.floor(ac.sampleRate * 0.065);
+  const buf = ac.createBuffer(1, bufSize, ac.sampleRate);
+  const ch = buf.getChannelData(0);
+  for (let i = 0; i < bufSize; i++) {
+    const env = Math.sin((i / bufSize) * Math.PI);
+    ch[i] = (Math.random() * 2 - 1) * env;
+  }
+  const src = ac.createBufferSource();
+  src.buffer = buf;
+  const bp = ac.createBiquadFilter();
+  bp.type = "bandpass"; bp.frequency.value = 2600 + Math.random() * 700; bp.Q.value = 1.6;
+  const g = ac.createGain();
+  g.gain.setValueAtTime(0.018, now);
+  g.gain.exponentialRampToValueAtTime(0.0004, now + 0.065);
+  src.connect(bp); bp.connect(g); g.connect(masterGain);
+  src.start(now);
+}
+
+function playRestoredChime() {
+  const ac = getAudio();
+  if (!ac || !masterGain) return;
+  const now = ac.currentTime;
+  [528, 792, 1056].forEach((freq, idx) => {
+    const osc = ac.createOscillator();
+    const g = ac.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(freq, now + idx * 0.09);
+    g.gain.setValueAtTime(0.045 / (idx + 1), now + idx * 0.09);
+    g.gain.exponentialRampToValueAtTime(0.0002, now + idx * 0.09 + 1.35);
+    osc.connect(g); g.connect(masterGain);
+    osc.start(now + idx * 0.09); osc.stop(now + idx * 0.09 + 1.4);
+  });
+}
+
+function addCrackBranch(x0, y0, angle, steps, width, depth) {
+  const pts = [{ x: x0, y: y0, repaired: 0, cured: 0, jitter: (Math.random() - 0.5) * 0.7 }];
+  let x = x0, y = y0, ang = angle;
+  for (let s = 0; s < steps; s++) {
+    ang += (Math.random() - 0.5) * 0.40;
+    const segLen = 9 + Math.random() * 9;
+    x += Math.cos(ang) * segLen;
+    y += Math.sin(ang) * segLen;
+    const th = Math.atan2(y - CY, x - CX);
+    const maxR = rimRadius(th, 1) - 3;
+    const d = Math.hypot(x - CX, y - CY);
+    if (d >= maxR) {
+      const sc = maxR / d;
+      pts.push({ x: CX + (x - CX) * sc, y: CY + (y - CY) * sc, repaired: 0, cured: 0, jitter: (Math.random() - 0.5) * 0.7 });
+      break;
+    }
+    pts.push({ x, y, repaired: 0, cured: 0, jitter: (Math.random() - 0.5) * 0.7 });
+    if (depth < 2 && s > 3 && Math.random() < 0.16) {
+      const branchAng = ang + (Math.random() > 0.5 ? 0.62 : -0.62) + (Math.random() - 0.5) * 0.25;
+      addCrackBranch(x, y, branchAng, Math.floor(steps * 0.55), width * 0.72, depth + 1);
+    }
+  }
+  if (pts.length > 2) cracks.push({ pts, width });
+}
+
+function strikeVessel(x, y) {
+  const th = Math.atan2(y - CY, x - CX);
+  if (Math.hypot(x - CX, y - CY) > rimRadius(th, 1) - 14) return;
+  if (strikeCount >= MAX_STRIKES) {
+    promptEl.textContent = "This stoneware vessel has reached its structural limit — mend the remaining seams, or start a Fresh Firing.";
+    return;
+  }
+  strikeCount++;
+  const branches = 3 + Math.floor(Math.random() * 3);
+  const baseAng = Math.random() * Math.PI * 2;
+  for (let b = 0; b < branches; b++) {
+    const ang = baseAng + (b / branches) * Math.PI * 2 + (Math.random() - 0.5) * 0.42;
+    addCrackBranch(x, y, ang, 30, 2.6, 0);
+  }
+  celebrated = false;
+  playCeramicStrike();
+  promptEl.innerHTML = "Trace slowly along the fissures: first <em>urushi</em> lacquer seals the crack, then metallic powder burnishes in the light.";
+  requestRender();
+}
+
+// Distance-normalized, interpolated mending so fast strokes and varying pointer Hz behave consistently
+function gildStroke(x0, y0, x1, y1) {
+  const distTotal = Math.hypot(x1 - x0, y1 - y0);
+  const stepSize = 6;
+  const steps = Math.max(1, Math.ceil(distTotal / stepSize));
+  // Fixed physical dose per 6px traversal (or single tap)
+  const dose = distTotal < 1 ? 0.32 : 0.16;
+  let touched = false;
+  for (let s = 0; s <= steps; s++) {
+    const t = steps === 0 ? 1 : s / steps;
+    const sx = x0 + (x1 - x0) * t;
+    const sy = y0 + (y1 - y0) * t;
+    for (const cr of cracks) {
+      for (const pt of cr.pts) {
+        const d = Math.hypot(pt.x - sx, pt.y - sy);
+        if (d < 22 && pt.repaired < 1) {
+          const falloff = 1 - d / 22;
+          pt.repaired = Math.min(1, pt.repaired + dose * (0.45 + 0.55 * falloff));
+          touched = true;
+        }
+      }
+    }
+  }
+  if (touched) {
+    playBrushWhisper();
+    requestRender();
+  }
+}
+
+function drawVesselScene(targetCtx, width, height, offsetX = 0, offsetY = 0) {
+  const gl = GLAZES[glazeSel.value] || GLAZES.raku;
+  const mt = METALS[metalSel.value] || METALS.gold;
+
+  targetCtx.save();
+  targetCtx.translate(offsetX, offsetY);
+
+  // Pre-rendered stoneware vessel
+  targetCtx.drawImage(ceramicLayer, 0, 0);
+
+  // Subtle dynamic raking studio specular across glaze
+  targetCtx.save();
+  traceVesselPath(targetCtx, 0.996, 0, 0);
+  targetCtx.clip();
+  const lx = CX + lightDir.x * R * 0.55;
+  const ly = CY + lightDir.y * R * 0.55;
+  const sheen = targetCtx.createRadialGradient(lx, ly, 12, lx, ly, R * 1.15);
+  sheen.addColorStop(0, gl.highlight);
+  sheen.addColorStop(1, "rgba(0,0,0,0)");
+  targetCtx.fillStyle = sheen;
+  targetCtx.fillRect(0, 0, W, H);
+
+  // Draw fractures and multi-stage urushi -> metallic gold seams
+  let totalSegs = 0, mendedSegs = 0;
+  for (const cr of cracks) {
+    const pts = cr.pts;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const a = pts[i], b = pts[i + 1];
+      totalSegs++;
+      const rep = (a.repaired + b.repaired) * 0.5;
+      if (rep >= 0.85) mendedSegs++;
+
+      // Natural structural taper from origin toward hairline tip
+      const frac = i / Math.max(1, pts.length - 1);
+      const segW = cr.width * (1 - 0.48 * frac);
+
+      const dx = b.x - a.x, dy = b.y - a.y;
+      const len = Math.hypot(dx, dy) || 1;
+      // Normal perpendicular to crack for directional specular glint
+      const nx = -dy / len, ny = dx / len;
+      const glintFactor = Math.max(0, Math.abs(nx * lightDir.x + ny * lightDir.y));
+
+      // Micro-lip catchlight along dark ceramic break
+      targetCtx.beginPath();
+      targetCtx.moveTo(a.x + lightDir.x * 1.1, a.y + lightDir.y * 1.1);
+      targetCtx.lineTo(b.x + lightDir.x * 1.1, b.y + lightDir.y * 1.1);
+      targetCtx.strokeStyle = gl.lip;
+      targetCtx.lineWidth = segW + 0.8;
+      targetCtx.lineCap = "round";
+      targetCtx.stroke();
+
+      // Base dark ceramic fissure
+      targetCtx.beginPath();
+      targetCtx.moveTo(a.x, a.y); targetCtx.lineTo(b.x, b.y);
+      targetCtx.strokeStyle = gl.crack;
+      targetCtx.lineWidth = segW + 0.9;
+      targetCtx.lineCap = "round";
+      targetCtx.stroke();
+
+      // Stage 1: Raw dark urushi under-lacquer (0.04..1.0)
+      if (rep > 0.04) {
+        const uAlpha = Math.min(1, rep / 0.35);
+        targetCtx.beginPath();
+        targetCtx.moveTo(a.x, a.y); targetCtx.lineTo(b.x, b.y);
+        targetCtx.strokeStyle = mt.urushi;
+        targetCtx.lineWidth = (segW + 1.8) * Math.min(1, 0.55 + rep * 0.55);
+        targetCtx.globalAlpha = uAlpha;
+        targetCtx.stroke();
+        targetCtx.globalAlpha = 1;
+      }
+
+      // Stage 2: Metallic powder dusting (0.28..1.0)
+      if (rep > 0.28) {
+        const mFrac = Math.min(1, (rep - 0.28) / 0.72);
+        targetCtx.beginPath();
+        targetCtx.moveTo(a.x, a.y); targetCtx.lineTo(b.x, b.y);
+        targetCtx.strokeStyle = mt.base;
+        targetCtx.lineWidth = (segW + 1.5) * mFrac;
+        targetCtx.stroke();
+
+        // Burnished bright gold ridge + raking light specular
+        targetCtx.beginPath();
+        targetCtx.moveTo(a.x + a.jitter * 0.4, a.y + a.jitter * 0.4);
+        targetCtx.lineTo(b.x + b.jitter * 0.4, b.y + b.jitter * 0.4);
+        targetCtx.strokeStyle = glintFactor > 0.68 && mFrac > 0.65 ? mt.glint : mt.bright;
+        targetCtx.lineWidth = Math.max(0.8, (segW * 0.62) * mFrac);
+        targetCtx.globalAlpha = 0.55 + 0.45 * glintFactor;
+        targetCtx.stroke();
+        targetCtx.globalAlpha = 1;
+      }
+    }
+  }
+  targetCtx.restore();
+  targetCtx.restore();
+
+  return { totalSegs, mendedSegs };
+}
+
+function render() {
+  ctx.fillStyle = "#ece5d8";
+  ctx.fillRect(0, 0, W, H);
+  const { totalSegs, mendedSegs } = drawVesselScene(ctx, W, H, 0, 0);
+
+  const gl = GLAZES[glazeSel.value] || GLAZES.raku;
+  const mt = METALS[metalSel.value] || METALS.gold;
+  const pct = totalSegs > 0 ? Math.round((mendedSegs / totalSegs) * 100) : 0;
+
+  if (cracks.length === 0) {
+    statsEl.textContent = `Kiln #${vesselCode} · ${gl.name} · Intact`;
+  } else {
+    statsEl.textContent = `Kiln #${vesselCode} · ${cracks.length} seams · ${pct}% mended in ${mt.name}`;
+    if (totalSegs > 0 && mendedSegs === totalSegs && !celebrated) {
+      celebrated = true;
+      playRestoredChime();
+      promptEl.innerHTML = `Restored in <em>${mt.name}</em>. Save a museum Specimen PNG, or strike again to add another chapter to the vessel.`;
+    }
+  }
+}
+
+function pos(ev) {
+  const r = canvas.getBoundingClientRect();
+  return { x: ((ev.clientX - r.left) / r.width) * W, y: ((ev.clientY - r.top) / r.height) * H };
+}
+
+function isNearCrack(x, y, radius = 22) {
+  for (const cr of cracks) {
+    for (const pt of cr.pts) {
+      if (Math.hypot(pt.x - x, pt.y - y) < radius) return true;
+    }
+  }
+  return false;
+}
+
+function endMending(ev) {
+  if (activePointerId === null) return;
+  if (ev && ev.pointerId !== undefined && ev.pointerId !== activePointerId) return;
+  try {
+    if (canvas.hasPointerCapture && canvas.hasPointerCapture(activePointerId)) {
+      canvas.releasePointerCapture(activePointerId);
+    }
+  } catch (e) {}
+  activePointerId = null;
+  lastMendPos = null;
+}
+
+canvas.addEventListener("pointerdown", ev => {
+  if (activePointerId !== null && activePointerId !== ev.pointerId) return;
+  const p = pos(ev);
+  const mode = toolSel.value;
+  if (mode === "strike") {
+    strikeVessel(p.x, p.y);
+    return;
+  }
+  if (mode === "mend" || isNearCrack(p.x, p.y, 24)) {
+    activePointerId = ev.pointerId;
+    lastMendPos = p;
+    try { canvas.setPointerCapture(ev.pointerId); } catch (e) {}
+    gildStroke(p.x, p.y, p.x, p.y);
+  } else {
+    strikeVessel(p.x, p.y);
+  }
+});
+
+canvas.addEventListener("pointermove", ev => {
+  const p = pos(ev);
+  // Subtle raking studio light follows pointer across intact glaze and gold seams alike
+  const dx = (p.x - CX) / R, dy = (p.y - CY) / R;
+  const norm = Math.hypot(dx, dy) || 1;
+  lightDir.x = -0.55 + (dx / Math.max(1, norm)) * 0.35;
+  lightDir.y = -0.62 + (dy / Math.max(1, norm)) * 0.35;
+  if (activePointerId === ev.pointerId) {
+    const prev = lastMendPos || p;
+    gildStroke(prev.x, prev.y, p.x, p.y);
+    lastMendPos = p;
+  } else {
+    requestRender();
+  }
+});
+
+canvas.addEventListener("pointerup", endMending);
+canvas.addEventListener("pointercancel", endMending);
+canvas.addEventListener("lostpointercapture", endMending);
+window.addEventListener("blur", () => endMending(null));
+
+muteBtn.addEventListener("click", () => {
+  soundOn = !soundOn;
+  muteBtn.textContent = soundOn ? "Sound: On" : "Sound: Off";
+  muteBtn.setAttribute("aria-pressed", String(!soundOn));
+  if (masterGain && audioCtx) {
+    masterGain.gain.setTargetAtTime(soundOn ? 1 : 0, audioCtx.currentTime, 0.015);
+  }
+});
+
+document.getElementById("newBtn").addEventListener("click", initVessel);
+
+glazeSel.addEventListener("change", () => { rebuildCeramicLayer(); render(); });
+metalSel.addEventListener("change", render);
+
+// Export a museum-grade Specimen Plate PNG (1440 x 1760) with potter's chop & colophon
+document.getElementById("exportBtn").addEventListener("click", () => {
+  const gl = GLAZES[glazeSel.value] || GLAZES.raku;
+  const mt = METALS[metalSel.value] || METALS.gold;
+  const exp = document.createElement("canvas");
+  exp.width = 1440;
+  exp.height = 1760;
+  const ectx = exp.getContext("2d");
+
+  // Warm museum archival cotton paper background
+  ectx.fillStyle = "#ece5d8";
+  ectx.fillRect(0, 0, exp.width, exp.height);
+
+  // Delicate double museum plate border
+  ectx.strokeStyle = "rgba(33, 29, 24, 0.16)";
+  ectx.lineWidth = 2;
+  ectx.strokeRect(56, 56, exp.width - 112, exp.height - 112);
+
+  // Scale and draw vessel centered in upper gallery space
+  ectx.save();
+  ectx.translate(144, 150);
+  ectx.scale(1.6, 1.6);
+  const { totalSegs, mendedSegs } = drawVesselScene(ectx, W, H, 0, 0);
+  ectx.restore();
+
+  const pct = totalSegs > 0 ? Math.round((mendedSegs / totalSegs) * 100) : 0;
+
+  // Typography specimen plaque
+  ectx.fillStyle = "#211d18";
+  ectx.textAlign = "center";
+  ectx.font = "700 34px Georgia, 'Iowan Old Style', serif";
+  ectx.fillText("K I N T S U G I", exp.width / 2, 1410);
+
+  ectx.fillStyle = "#6c6358";
+  ectx.font = "22px ui-monospace, SFMono-Regular, Menlo, monospace";
+  const detail = cracks.length === 0
+    ? `KILN #${vesselCode} · ${gl.name.toUpperCase()} · INTACT STONEWARE`
+    : `KILN #${vesselCode} · ${gl.name.toUpperCase()} · ${mt.name.toUpperCase()} · ${cracks.length} SEAMS (${pct}%)`;
+  ectx.fillText(detail, exp.width / 2, 1464);
+
+  // Date & quiet exhibition colophon
+  const dateStr = new Date().toISOString().slice(0, 10);
+  ectx.font = "19px ui-monospace, SFMono-Regular, Menlo, monospace";
+  ectx.fillStyle = "rgba(108, 99, 88, 0.85)";
+  ectx.fillText(`SI-08 · STRANGE INSTRUMENTS · ${dateStr} · strangeinstruments.github.io/kintsugi`, exp.width / 2, 1630);
+
+  // Carved vermilion potter's seal (繕 — to repair/mend) in lower right
+  const sx = 1264, sy = 1546, sw = 76;
+  ectx.fillStyle = "#a63d2b";
+  ectx.fillRect(sx, sy, sw, sw);
+  ectx.strokeStyle = "#ece5d8";
+  ectx.lineWidth = 3;
+  ectx.strokeRect(sx + 6, sy + 6, sw - 12, sw - 12);
+  ectx.fillStyle = "#ece5d8";
+  ectx.font = "700 42px Georgia, serif";
+  ectx.textAlign = "center";
+  ectx.textBaseline = "middle";
+  ectx.fillText("繕", sx + sw / 2, sy + sw / 2 + 2);
+
+  exp.toBlob(blob => {
+    if (!blob) return;
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.download = `kintsugi-${vesselCode.toLowerCase()}-${glazeSel.value}-${metalSel.value}.png`;
+    a.href = url; a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+  }, "image/png");
+});
+
+initVessel();
+</script>
+</body>
+</html>

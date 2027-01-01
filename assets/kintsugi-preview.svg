@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 276" width="640" height="276">
+  <defs>
+    <radialGradient id="raku" cx="42%" cy="38%" r="62%">
+      <stop offset="0%" stop-color="#322f2c"/>
+      <stop offset="68%" stop-color="#22201e"/>
+      <stop offset="100%" stop-color="#141312"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f6db82"/>
+      <stop offset="50%" stop-color="#c6962e"/>
+      <stop offset="100%" stop-color="#f2cf6c"/>
+    </linearGradient>
+    <filter id="sh" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="4" dy="8" stdDeviation="7" flood-color="#1e1810" flood-opacity="0.22"/>
+    </filter>
+  </defs>
+  <rect width="640" height="276" fill="#ece5d8"/>
+  <rect x="14" y="14" width="612" height="248" fill="none" stroke="rgba(33,29,24,0.14)" stroke-width="1"/>
+
+  <!-- Hand-thrown Raku vessel with subtle asymmetry -->
+  <g filter="url(#sh)">
+    <path d="M 320,30 C 382,29 428,76 429,138 C 430,198 381,246 318,247 C 256,248 211,201 210,138 C 209,77 258,31 320,30 Z" fill="url(#raku)"/>
+  </g>
+  <!-- Throwing rings & inner well -->
+  <circle cx="320" cy="138" r="74" fill="none" stroke="rgba(255,248,236,0.10)" stroke-width="1.4"/>
+  <circle cx="320" cy="138" r="95" fill="none" stroke="rgba(255,248,236,0.05)" stroke-width="1"/>
+  <circle cx="320" cy="138" r="108" fill="none" stroke="rgba(255,248,236,0.16)" stroke-width="1.2"/>
+
+  <!-- Golden Kintsugi fracture network -->
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 304,126 L 284,102 L 266,86 L 244,64" stroke="#4a1f16" stroke-width="5.2"/>
+    <path d="M 304,126 L 284,102 L 266,86 L 244,64" stroke="url(#gold)" stroke-width="3.2"/>
+    <path d="M 304,126 L 336,112 L 368,120 L 404,104 L 426,108" stroke="#4a1f16" stroke-width="5.0"/>
+    <path d="M 304,126 L 336,112 L 368,120 L 404,104 L 426,108" stroke="url(#gold)" stroke-width="3.0"/>
+    <path d="M 304,126 L 296,162 L 314,196 L 306,245" stroke="#4a1f16" stroke-width="5.2"/>
+    <path d="M 304,126 L 296,162 L 314,196 L 306,245" stroke="url(#gold)" stroke-width="3.1"/>
+    <path d="M 336,112 L 354,84 L 382,56" stroke="#4a1f16" stroke-width="3.6"/>
+    <path d="M 336,112 L 354,84 L 382,56" stroke="url(#gold)" stroke-width="2.1"/>
+    <path d="M 296,162 L 260,174 L 222,182" stroke="#4a1f16" stroke-width="3.6"/>
+    <path d="M 296,162 L 260,174 L 222,182" stroke="url(#gold)" stroke-width="2.1"/>
+    <!-- Highlight glints -->
+    <path d="M 304,126 L 336,112 L 368,120" stroke="#fff6cc" stroke-width="1.0" opacity="0.85"/>
+    <path d="M 304,126 L 296,162 L 314,196" stroke="#fff6cc" stroke-width="0.9" opacity="0.75"/>
+  </g>
+
+  <!-- Minimal studio caption & vermilion potter's chop -->
+  <text x="34" y="52" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#6c6358" letter-spacing="1.6">RAKU CHARCOAL · 24K GOLD</text>
+  <text x="34" y="244" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#6c6358" letter-spacing="1.4">SI-08 · GOLDEN JOINERY</text>
+  <g transform="translate(572,216)">
+    <rect width="30" height="30" fill="#a63d2b"/>
+    <rect x="2.5" y="2.5" width="25" height="25" fill="none" stroke="#ece5d8" stroke-width="1.2"/>
+    <text x="15" y="20.5" text-anchor="middle" font-family="Georgia, serif" font-size="16" font-weight="700" fill="#ece5d8">繕</text>
+  </g>
+</svg>
