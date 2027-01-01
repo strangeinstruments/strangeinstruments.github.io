@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Phase — interference cloth</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="masthead">
+    <div>
+      <p class="eyebrow">A small loom for phases</p>
+      <h1>Phase</h1>
+    </div>
+    <p class="tagline">Woven cloth from pure phase interference &mdash; no automaton, no randomness.</p>
+  </header>
+
+  <main class="workspace">
+    <aside class="panel" aria-label="Loom controls">
+      <section class="control-block">
+        <div class="label-row">
+          <label for="width">Width (warp ends)</label>
+          <input id="width" type="number" min="4" max="256" step="1" value="64" inputmode="numeric">
+        </div>
+        <div class="label-row">
+          <label for="height">Height (weft picks)</label>
+          <input id="height" type="number" min="4" max="256" step="1" value="64" inputmode="numeric">
+        </div>
+      </section>
+
+      <section class="control-block">
+        <span class="label" id="warp-field-label">Warp field</span>
+        <select id="warp-field"></select>
+        <div class="field-params" id="warp-params"></div>
+      </section>
+
+      <section class="control-block">
+        <span class="label" id="weft-field-label">Weft field</span>
+        <select id="weft-field"></select>
+        <div class="field-params" id="weft-params"></div>
+      </section>
+
+      <section class="control-block">
+        <div class="label-row">
+          <label for="threshold">Threshold &mdash; <output id="threshold-out">0</output></label>
+        </div>
+        <input id="threshold" type="range" min="-1" max="1" step="0.05" value="0">
+        <p class="note">Warp rides the surface when cos(warp&minus;weft) clears the threshold. Zero is balanced; positive favours weft floats.</p>
+      </section>
+
+      <section class="control-block">
+        <span class="label" id="palette-label">Yarn palette</span>
+        <div class="palettes" id="palettes" role="radiogroup" aria-labelledby="palette-label"></div>
+      </section>
+
+      <section class="control-block actions">
+        <button id="shuffle" class="primary" type="button">Shuffle fields &amp; threshold</button>
+        <button id="save-svg" type="button">Save SVG</button>
+        <p class="export-size" id="export-size"></p>
+      </section>
+
+      <p class="note">
+        Each thread carries a phase angle; at every crossing the thread whose
+        phase leans farther toward the surface comes on top. Ramp gives
+        diagonals, sine gives waves, blocks give chequers, constant is a plain
+        ground. Any combination is deterministic.
+      </p>
+    </aside>
+
+    <section class="stage-wrap" aria-label="Woven cloth preview">
+      <div id="stage" class="stage"></div>
+      <p class="caption" id="caption"></p>
+    </section>
+  </main>
+
+  <footer>
+    <span id="footer-size">64 &times; 64 threads</span>
+    <span id="footer-mode">ramp &times; sine &middot; threshold 0</span>
+  </footer>
+
+  <script src="phase.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

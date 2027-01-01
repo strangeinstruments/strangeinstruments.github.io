@@ -6,8 +6,11 @@
 - GitHub Organization: https://github.com/strangeinstruments
 - Patronage (Ko-fi): https://ko-fi.com/brack6
 
-## Browser Instruments (Zero-Install, Single-File HTML, Offline-Capable)
+## Browser Instruments (Zero-Install, Single-File / Dependency-Free HTML, Offline-Capable)
 
+- [Weftwise (SI-09)](https://strangeinstruments.github.io/weftwise/): Cellular-automaton weaving loom, inverse-loom Reader with wear curves, 8×2 de Bruijn minimum identifying swatch, and WIF 1.1 / SVG / PNG export (originated in Brack-Base Atelier). Source: https://github.com/strangeinstruments/weftwise
+- [Khipu (SI-10)](https://strangeinstruments.github.io/khipu/): Andean decimal knotted-cord ledger & reader (overhand, long, and figure-eight knots, S/Z twist, group Σ audits, SVG & JSON export; originated in Brack-Base Atelier). Source: https://github.com/strangeinstruments/khipu
+- [Phase (SI-11)](https://strangeinstruments.github.io/phase/): Phase-interference textile loom (`cos(warpPhase − weftPhase)`) with continuous-thread SVG export (originated in Brack-Base Atelier). Source: https://github.com/strangeinstruments/phase
 - [Kintsugi (SI-08)](https://strangeinstruments.github.io/kintsugi/): Porcelain fracture and golden joinery studio with 4 ceramic glazes, directional raking light, modal stoneware acoustics, and archival Specimen PNG export. Source: https://github.com/strangeinstruments/kintsugi
 - [Volvelle (SI-07)](https://strangeinstruments.github.io/volvelle/): Renaissance paper-wheel computer (Llull 1305, Camillo, Apian 1540 Lunar Almanac with brass phase aperture, editable vocabulary) + A4 vector Print Kit SVG exporter. Source: https://github.com/strangeinstruments/volvelle
 - [Portolan (SI-06)](https://strangeinstruments.github.io/portolan/): Personal cartography & historical nautical chart engraver (deterministic Generator P1 from any name/date/poem, 3 historical styles, 3300x2250 px print PNG). Source: https://github.com/strangeinstruments/portolan

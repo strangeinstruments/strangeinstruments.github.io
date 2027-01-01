@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Weftwise — woven cellular automata</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="masthead">
+    <div>
+      <p class="eyebrow">A small loom for rules</p>
+      <h1>Weftwise</h1>
+    </div>
+    <p class="tagline">Elementary cellular automata, woven as cloth.</p>
+  </header>
+
+  <main class="workspace">
+    <aside class="panel" aria-label="Loom controls">
+      <section class="control-block">
+        <div class="label-row">
+          <label for="rule-range">Rule</label>
+          <output id="rule-readout" for="rule-range rule-number">30</output>
+        </div>
+        <input id="rule-range" type="range" min="0" max="255" step="1" value="30">
+        <div class="rule-row">
+          <button id="rule-prev" type="button" aria-label="Previous rule">−</button>
+          <input id="rule-number" type="number" min="0" max="255" step="1" value="30" inputmode="numeric">
+          <button id="rule-next" type="button" aria-label="Next rule">+</button>
+        </div>
+        <p class="bits" id="rule-bits" aria-label="Rule bits from 111 to 000">00011110</p>
+      </section>
+
+      <section class="control-block">
+        <label for="seed-mode">Seed row</label>
+        <select id="seed-mode">
+          <option value="dot">Single dot</option>
+          <option value="stripes">Stripes</option>
+          <option value="noise">Seed noise</option>
+          <option value="debruijn">De Bruijn row (optimal)</option>
+        </select>
+        <div id="seed-field" class="seed-field" hidden>
+          <label for="seed-number">Noise seed</label>
+          <input id="seed-number" type="number" step="1" value="7" inputmode="numeric">
+        </div>
+        <div id="seed-coverage" class="seed-coverage" aria-live="polite"></div>
+      </section>
+
+      <section class="control-block">
+        <span class="label">Yarn palette</span>
+        <div class="palettes" id="palettes" role="radiogroup" aria-label="Yarn palette"></div>
+      </section>
+
+      <section class="control-block">
+        <span class="label" id="weave-label">Weave structure</span>
+        <div class="seg seg-grid" id="weaves" role="radiogroup" aria-labelledby="weave-label"></div>
+      </section>
+
+      <section class="control-block">
+        <span class="label" id="edge-label">Cloth edge</span>
+        <div class="seg seg-row" id="boundaries" role="radiogroup" aria-labelledby="edge-label"></div>
+      </section>
+
+      <section class="control-block">
+        <span class="label">Compare rules</span>
+        <div class="seg seg-grid" id="compare-rules" role="group" aria-label="Compare rules"></div>
+      </section>
+
+      <section class="control-block">
+        <span class="label" id="render-mode-label">Thread drawing</span>
+        <div class="seg seg-grid" id="render-mode" role="radiogroup" aria-labelledby="render-mode-label"></div>
+      </section>
+
+      <section class="control-block">
+        <span class="label" id="view-label">Loom view</span>
+        <div class="seg seg-row" id="view-mode" role="radiogroup" aria-labelledby="view-label"></div>
+      </section>
+
+      <section class="control-block actions">
+        <button id="shuffle" class="primary" type="button">Shuffle rule &amp; seed</button>
+        <div class="export-row">
+          <button id="save-svg" type="button">Save SVG</button>
+          <button id="save-wif" type="button" title="WIF 1.1 liftplan draft: one shaft per warp end">Save WIF</button>
+          <button id="save-atlas" type="button" hidden title="Save the whole 256-rule atlas as a PNG image">Save PNG</button>
+        </div>
+        <p class="export-size" id="export-size"></p>
+      </section>
+
+      <p class="note">
+        Each row is one generation. A lit cell flips the ground crossing,
+        so the automaton appears only where the threads cross.
+      </p>
+    </aside>
+
+    <section class="stage-wrap" aria-label="Woven cloth preview">
+      <div id="stage" class="stage"></div>
+
+      <div id="reader" class="reader" hidden>
+        <div class="reader-stage">
+          <canvas id="reader-canvas" width="1008" height="648"
+                  aria-label="Paintable cloth: drag to flip a crossing"></canvas>
+        </div>
+        <div class="reader-bar">
+          <div class="reader-actions">
+            <button id="reader-reset" type="button">Reweave</button>
+            <button id="reader-wear" type="button" title="Flip 2% of the crossings at random">Wear 2%</button>
+            <button id="reader-wear-hard" type="button" title="Flip 8% of the crossings at random">Wear 8%</button>
+            <button id="reader-clear" type="button" title="Return every crossing to the bare ground weave">Bare ground</button>
+          </div>
+          <p class="reader-hint">
+            Drag across the cloth to flip crossings. Every one of the 256 rules
+            is scored against the result.
+          </p>
+        </div>
+        <div id="reader-votes" class="reader-votes" aria-live="polite" aria-label="Rule bits voted by this cloth"></div>
+        <div id="reader-rules" class="reader-rules" role="list" aria-label="Best fitting rules"></div>
+        <p class="reader-summary" id="reader-summary"></p>
+      </div>
+
+      <div id="atlas" class="atlas" hidden>
+        <div class="atlas-sheet">
+          <div class="atlas-frame" id="atlas-frame">
+            <canvas id="atlas-canvas" tabindex="0" role="img"
+                    aria-label="Contact sheet: all 256 elementary rules woven as small cloths"></canvas>
+          </div>
+          <div class="atlas-detail" id="atlas-detail">
+            <p class="detail-empty">Hover a tile to zoom in</p>
+            <canvas id="atlas-zoom" width="264" height="176"
+                    aria-label="Zoomed cloth of the hovered rule" hidden></canvas>
+            <p id="zoom-caption" class="zoom-caption"></p>
+          </div>
+        </div>
+        <p class="atlas-hint">
+          The whole sheet always fits the frame (fit-to-width overview). Hover any
+          tile to see its cloth zoomed in the detail pane; click a tile (or press
+          Enter) to weave it full size, arrow keys to move.
+        </p>
+      </div>
+
+      <div id="proof" class="proof" hidden>
+        <div class="proof-head">
+          <p class="eyebrow">Minimum identifying cloth</p>
+          <h2>8 warp ends &times; 2 picks = 16 crossings</h2>
+          <p class="proof-lede">
+            Every one of the eight 3-cell neighbourhoods must appear before a cloth
+            can name its rule with certainty. A de Bruijn seed row shows all eight
+            at once, so a single pick is enough.
+          </p>
+        </div>
+        <div class="proof-controls">
+          <label for="proof-seed">Optimal seed row</label>
+          <select id="proof-seed"></select>
+          <span id="proof-note" class="proof-note"></span>
+        </div>
+        <div id="proof-cloth" class="proof-cloth"></div>
+        <div id="proof-table" class="proof-table" aria-label="Rule bits by neighbourhood"></div>
+        <p id="proof-summary" class="proof-summary"></p>
+
+        <div id="probe-block" class="probe-block">
+          <div class="probe-head">
+            <p class="eyebrow">Smallest probe for this rule</p>
+            <h3 id="probe-title"></h3>
+            <p id="probe-lede" class="probe-lede"></p>
+          </div>
+          <div class="probe-body">
+            <div id="probe-cloth" class="probe-cloth"></div>
+            <div class="probe-side">
+              <p id="probe-facts" class="probe-facts"></p>
+              <div id="probe-stats" class="probe-stats"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <p class="caption" id="caption"></p>
+    </section>
+  </main>
+
+  <footer>
+    <span>81 × 51 threads</span>
+    <span id="footer-mode">plain · wrap edge</span>
+  </footer>
+
+  <script src="weftwise.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Khipu — decimal arithmetic tied in knots</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="masthead">
+    <div>
+      <p class="eyebrow">A cord ledger from the Andes</p>
+      <h1>Khipu</h1>
+    </div>
+    <p class="tagline">Decimal arithmetic tied in cotton and camelid wool — compose it, audit it, read it back from the knots.</p>
+  </header>
+
+  <main class="workspace">
+    <aside class="panel" aria-label="Khipu controls">
+      <nav class="tabs" role="tablist" aria-label="Mode">
+        <button class="tab is-active" type="button" role="tab" id="tab-loom" data-view="loom" aria-selected="true" aria-controls="loom-panel">Loom</button>
+        <button class="tab" type="button" role="tab" id="tab-read" data-view="read" aria-selected="false" aria-controls="read-panel">Read</button>
+      </nav>
+
+      <div id="loom-panel" role="tabpanel" aria-labelledby="tab-loom">
+        <section class="block">
+          <label for="preset-select" class="label">Khipu</label>
+          <select id="preset-select"></select>
+          <p class="hint" id="khipu-summary"></p>
+        </section>
+
+        <section class="block" id="inspector-block">
+          <div class="block-head">
+            <span class="label">Selected cord</span>
+            <span class="tag" id="selected-tag"></span>
+          </div>
+          <p class="hint" id="inspector-empty">Click any cord on the khipu to change its value, yarn, twist, or role.</p>
+          <div id="inspector" hidden>
+            <div class="field-row">
+              <label for="cord-value" class="mini-label">Value</label>
+              <div class="stepper">
+                <button id="val-dec" type="button" aria-label="Decrease value by 1">−</button>
+                <input id="cord-value" type="number" min="0" max="999999" step="1" inputmode="numeric" maxlength="6" autocomplete="off">
+                <button id="val-inc" type="button" aria-label="Increase value by 1">+</button>
+              </div>
+            </div>
+            <p class="breakdown" id="cord-breakdown"></p>
+            <span class="mini-label">Yarn</span>
+            <div class="swatches" id="swatches" role="radiogroup" aria-label="Yarn colour"></div>
+            <div class="field-row">
+              <span class="mini-label" id="twist-label">Twist</span>
+              <div class="seg" id="twist-seg" role="radiogroup" aria-labelledby="twist-label">
+                <button type="button" data-twist="S" aria-label="S twist">S</button>
+                <button type="button" data-twist="Z" aria-label="Z twist">Z</button>
+              </div>
+            </div>
+            <label class="check"><input type="checkbox" id="cord-total"> <span>Total cord (Σ) — audit against the sum of its group</span></label>
+            <div class="btn-row">
+              <button type="button" id="cord-dup">Duplicate</button>
+              <button type="button" id="cord-del" class="danger">Delete</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="block">
+          <span class="label">Add</span>
+          <div class="btn-row">
+            <button type="button" id="add-cord">+ Cord</button>
+            <button type="button" id="add-group">+ Sum group</button>
+          </div>
+          <p class="hint">A new cord joins the selected cord’s group. A sum group starts with a Σ total cord and three members.</p>
+        </section>
+
+        <section class="block">
+          <div class="block-head">
+            <span class="label">Audit</span>
+            <button type="button" id="fix-totals" class="mini-btn">Set totals to sums</button>
+          </div>
+          <ul class="audit-list" id="audit-list"></ul>
+        </section>
+
+        <section class="block">
+          <span class="label">Display</span>
+          <label class="check"><input type="checkbox" id="toggle-values" checked> <span>Value labels</span></label>
+          <label class="check"><input type="checkbox" id="toggle-registers" checked> <span>Register guides (ones, tens, hundreds …)</span></label>
+        </section>
+      </div>
+
+      <div id="read-panel" role="tabpanel" aria-labelledby="tab-read" hidden>
+        <section class="block">
+          <span class="label">Read the knots</span>
+          <p class="hint">No labels — each cord hides a decimal number in its knots. Click a cord to reveal its reading. Reveal every cord in a group and the total is audited.</p>
+          <div class="progress-wrap">
+            <div class="progress-head"><span id="read-progress-text">0 of 0 cords read</span><span id="read-progress-pct">0%</span></div>
+            <div class="progress-bar" role="progressbar" aria-label="Cords read" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="read-progress-bar"><div id="read-progress-fill" class="progress-fill"></div></div>
+          </div>
+          <div class="btn-row">
+            <button type="button" id="reveal-all">Reveal all</button>
+            <button type="button" id="hide-all">Hide all</button>
+          </div>
+        </section>
+        <section class="block">
+          <span class="label">Groups</span>
+          <ul class="audit-list" id="read-group-list"></ul>
+        </section>
+        <section class="block">
+          <span class="label">Knot key</span>
+          <p class="hint">Units use a long knot (turns = digit) or a figure-eight (1). Higher places stack one simple knot per unit. A missing knot is zero.</p>
+        </section>
+      </div>
+
+      <section class="block exports">
+        <span class="label">Export</span>
+        <div class="btn-row">
+          <button type="button" id="save-svg">Save SVG</button>
+          <button type="button" id="save-json">Save JSON</button>
+        </div>
+        <p class="hint">The address bar always holds this exact khipu — copy it to share or bookmark.</p>
+      </section>
+    </aside>
+
+    <section class="stage" aria-label="Khipu stage">
+      <div class="stage-bar">
+        <div>
+          <p class="stage-title" id="stage-title"></p>
+          <p class="stage-sub" id="stage-sub"></p>
+        </div>
+        <span class="mode-pill" id="mode-pill">Loom</span>
+      </div>
+      <div class="view-scroll" id="view-scroll">
+        <div id="khipu-view" class="khipu-view" aria-live="polite"></div>
+      </div>
+      <footer class="knot-key" aria-label="Knot key">
+        <div class="key-item">
+          <div class="key-glyph" data-key="simple"></div>
+          <div><strong>Simple knots</strong><span>tens and above — one knot per unit (here 3 tens)</span></div>
+        </div>
+        <div class="key-item">
+          <div class="key-glyph" data-key="long"></div>
+          <div><strong>Long knot</strong><span>units 2–9 — one turn per unit (here 4)</span></div>
+        </div>
+        <div class="key-item">
+          <div class="key-glyph" data-key="figure8"></div>
+          <div><strong>Figure-eight</strong><span>units 1</span></div>
+        </div>
+        <div class="key-item">
+          <div class="key-glyph" data-key="none"></div>
+          <div><strong>Gap</strong><span>zero — no knot at that register</span></div>
+        </div>
+      </footer>
+    </section>
+  </main>
+
+  <script src="khipu.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
