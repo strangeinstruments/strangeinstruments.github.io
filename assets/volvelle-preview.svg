@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 208">
+  <rect width="480" height="208" fill="#f1eadb"/>
+  <circle cx="240" cy="104" r="90" fill="#efe6d2" stroke="#2c241b" stroke-width="1.2"/>
+  <circle cx="240" cy="104" r="64" fill="#e6dbc2" stroke="#2c241b" stroke-width="1.1"/>
+  <circle cx="240" cy="104" r="38" fill="#dcd0b4" stroke="#2c241b" stroke-width="1"/>
+  <circle cx="240" cy="104" r="14" fill="#f1eadb" stroke="#2c241b" stroke-width="1"/>
+  <circle cx="240" cy="104" r="4.5" fill="#a88234" stroke="#2c241b" stroke-width="1"/>
+  <g stroke="rgba(33,28,22,0.16)" stroke-width="0.7">
+    <line x1="240" y1="14" x2="240" y2="194"/><line x1="150" y1="104" x2="330" y2="104"/>
+    <line x1="176" y1="40" x2="304" y2="168"/><line x1="304" y1="40" x2="176" y2="168"/>
+  </g>
+  <polygon points="235,8 245,8 240,19" fill="#a83828"/>
+  <text x="240" y="31" fill="#211c16" font-family="ui-monospace,Menlo,monospace" font-size="8" font-weight="600" text-anchor="middle">SILENCE</text>
+  <text x="240" y="56" fill="#a83828" font-family="Georgia,serif" font-size="8" font-weight="600" text-anchor="middle">REVEALS</text>
+  <text x="240" y="80" fill="#284b6e" font-family="Georgia,serif" font-size="7.5" font-weight="600" text-anchor="middle">GLASS</text>
+  <text x="18" y="194" fill="#6e6456" font-family="ui-monospace,Menlo,monospace" font-size="9.5">ARS COMBINATORIA · A4 PRINT KIT</text>
+</svg>
